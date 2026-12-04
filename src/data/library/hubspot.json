@@ -1,0 +1,541 @@
+{
+  "app": {
+    "name": "HubSpot",
+    "slug": "hubspot",
+    "website": "https://hubspot.com",
+    "category": "CRM",
+    "devPortalUrl": "https://app.hubspot.com/l/developer",
+    "docsUrl": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth"
+  },
+  "composio": {
+    "managedApp": "yes",
+    "note": "Composio provides a managed OAuth app for HubSpot, but it displays an unverified app prompt to users because it is awaiting HubSpot approval. Custom scopes cannot be added to the managed app. Creating your own OAuth app allows you to request custom scopes and eliminate unverified warnings after signing the AUP or listing."
+  },
+  "verdict": {
+    "difficulty": "self-serve",
+    "headline": "HubSpot custom OAuth apps can be set up immediately and connected to up to 25 external production accounts without review, while Marketplace listing takes 2–8 weeks.",
+    "firstConnection": {
+      "label": "15–30 min",
+      "minHours": 0.25,
+      "maxHours": 0.5
+    },
+    "publicLaunch": {
+      "label": "15–60 min (unlisted) / 2–8 weeks (marketplace)",
+      "minHours": 0.25,
+      "maxHours": 1344
+    }
+  },
+  "tracks": [
+    {
+      "id": "internal-test",
+      "label": "Developer Test Accounts",
+      "when": "Testing integrations during initial development using HubSpot developer test accounts.",
+      "handsOn": {
+        "label": "15–30 min",
+        "minHours": 0.25,
+        "maxHours": 0.5
+      },
+      "wait": {
+        "label": "0 min",
+        "minHours": 0,
+        "maxHours": 0
+      },
+      "review": "None",
+      "limits": "Can be installed in up to 10 developer test accounts.",
+      "evidenceIds": [
+        "e2",
+        "e10"
+      ]
+    },
+    {
+      "id": "unlisted-production",
+      "label": "Unlisted / Direct Installation (up to 25 external accounts)",
+      "when": "Deploying your app to internal teams or up to 25 external customer accounts without listing on the HubSpot App Marketplace.",
+      "handsOn": {
+        "label": "30–60 min",
+        "minHours": 0.5,
+        "maxHours": 1
+      },
+      "wait": {
+        "label": "0 min",
+        "minHours": 0,
+        "maxHours": 0
+      },
+      "review": "Self-serve (Acceptable Use Policy agreement required)",
+      "limits": "Can be installed in up to 25 external production accounts (plus 10 developer test accounts). Displays unverified prompt unless domain is verified and AUP signed.",
+      "evidenceIds": [
+        "e7",
+        "e8",
+        "e11",
+        "e14"
+      ]
+    },
+    {
+      "id": "marketplace-listing",
+      "label": "HubSpot App Marketplace Listing",
+      "when": "Publishing your app publicly to the HubSpot App Marketplace for unlimited user installations.",
+      "handsOn": {
+        "label": "5–10 hours",
+        "minHours": 5,
+        "maxHours": 10
+      },
+      "wait": {
+        "label": "2–8 weeks",
+        "minHours": 336,
+        "maxHours": 1344
+      },
+      "review": "HubSpot Ecosystem Quality Team Review (10 business days initial review, up to 60 days total)",
+      "limits": "Requires at least 3 active unique production account installs, domain DNS verification, demo video, tech partner agreement, and live legal pages.",
+      "evidenceIds": [
+        "e12",
+        "e13",
+        "e14",
+        "e15"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Access Developer Account & Create App",
+      "detail": "Log into your HubSpot developer account and navigate to Development. Open your project components overview and select your OAuth app.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e2"
+      ]
+    },
+    {
+      "title": "Configure App Auth & Redirect URIs",
+      "detail": "In your app's Auth settings, configure Redirect URLs. Set the URL to https://backend.composio.dev/api/v3/toolkits/auth/callback (or https://backend.composio.dev/api/v1/auth-apps/add). Must use HTTPS and a valid domain name.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e5",
+        "e18"
+      ]
+    },
+    {
+      "title": "Configure Required and Optional Scopes",
+      "detail": "Select necessary CRM scopes in HubSpot. Mark required scopes under Required or Conditionally Required, and optional scopes under Optional. Ensure they match your planned Composio configuration.",
+      "owner": "agent",
+      "trackIds": [],
+      "evidenceIds": [
+        "e6"
+      ]
+    },
+    {
+      "title": "Sign Acceptable Use Policy (AUP)",
+      "detail": "Review and sign the Acceptable Use Policy (AUP) inside your HubSpot developer portal to allow app installation on external production accounts.",
+      "owner": "you",
+      "trackIds": [
+        "unlisted-production",
+        "marketplace-listing"
+      ],
+      "evidenceIds": [
+        "e7",
+        "e8"
+      ]
+    },
+    {
+      "title": "Verify Domain via TXT DNS Record",
+      "detail": "Add your domain in the developer overview page and create the required TXT record in your DNS settings to complete domain verification.",
+      "owner": "you",
+      "trackIds": [
+        "unlisted-production",
+        "marketplace-listing"
+      ],
+      "evidenceIds": [
+        "e14"
+      ]
+    },
+    {
+      "title": "Add Credentials to Composio Auth Config",
+      "detail": "Copy Client ID and Client Secret from HubSpot. In Composio, set up a custom auth config, pasting Client ID, Client Secret, matching scopes, and setting oauth_redirect_uri to match the callback URL registered in HubSpot.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e5",
+        "e6"
+      ]
+    },
+    {
+      "title": "Submit for Marketplace Review",
+      "detail": "Once you have at least 3 active production installs, live Privacy Policy and Terms URLs, setup documentation, and a demo video, submit the listing for Ecosystem Quality team review.",
+      "owner": "you",
+      "trackIds": [
+        "marketplace-listing"
+      ],
+      "evidenceIds": [
+        "e12",
+        "e13",
+        "e15",
+        "e16"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "item": "HubSpot Developer Account & Super Admin Access",
+      "detail": "Only Super Admins or users with Marketplace Access permissions can install apps and manage app listings.",
+      "trackIds": [],
+      "evidenceIds": [
+        "e2",
+        "e16"
+      ]
+    },
+    {
+      "item": "Acceptable Use Policy (AUP) Agreement",
+      "detail": "Must sign the AUP before the app can be installed on non-test production accounts.",
+      "trackIds": [
+        "unlisted-production",
+        "marketplace-listing"
+      ],
+      "evidenceIds": [
+        "e7"
+      ]
+    },
+    {
+      "item": "Minimum 3 Active Production Installs",
+      "detail": "App must be installed and active on at least 3 unique production accounts unaffiliated with your organization within the past 30 days before Marketplace submission.",
+      "trackIds": [
+        "marketplace-listing"
+      ],
+      "evidenceIds": [
+        "e13"
+      ]
+    },
+    {
+      "item": "OAuth v3 Endpoint Support",
+      "detail": "All new app listings and certifications must use HubSpot's versioned OAuth v3 endpoints (e.g. POST /oauth/2026-03/token).",
+      "trackIds": [
+        "marketplace-listing"
+      ],
+      "evidenceIds": [
+        "e15"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Redirect URI Mismatch Error",
+      "signal": "Authorization fails with a redirect_uri_mismatch message from HubSpot.",
+      "fix": "Verify that the callback URL registered in HubSpot (e.g. https://backend.composio.dev/api/v3/toolkits/auth/callback) matches oauth_redirect_uri in Composio character for character.",
+      "evidenceIds": [
+        "e5",
+        "e18"
+      ]
+    },
+    {
+      "issue": "Scope Configuration Mismatch",
+      "signal": "Authorization error or missing scope prompt during user consent.",
+      "fix": "Ensure scopes configured in Composio's scopes list are marked Required/Conditionally Required in HubSpot, and optional_scopes are set as Optional in HubSpot.",
+      "evidenceIds": [
+        "e6"
+      ]
+    },
+    {
+      "issue": "Unverified App Warning Prompt",
+      "signal": "Users are blocked by a warning prompt requiring them to type 'I accept the risk'.",
+      "fix": "Sign the Acceptable Use Policy (AUP) and complete DNS TXT record domain verification. For complete removal across all public users, submit for App Marketplace listing.",
+      "evidenceIds": [
+        "e7",
+        "e11",
+        "e14"
+      ]
+    },
+    {
+      "issue": "App Missing from Connected Apps",
+      "signal": "Authorization flow finishes, but app does not display in user's Connected Apps list.",
+      "fix": "Ensure the authorization callback logic immediately exchanges the authorization code for both an initial access token and a refresh token.",
+      "evidenceIds": [
+        "e17"
+      ]
+    }
+  ],
+  "composioSetup": {
+    "redirectNote": "Set redirect URL in HubSpot to https://backend.composio.dev/api/v3/toolkits/auth/callback (recommended) or https://backend.composio.dev/api/v1/auth-apps/add. The oauth_redirect_uri field in your Composio auth config must match this URL exactly.",
+    "credentials": "Copy Client ID and Client Secret from your HubSpot app. Create a custom auth config in Composio, pasting these credentials along with the required scopes and matching oauth_redirect_uri."
+  },
+  "agentDrafts": [
+    {
+      "title": "App Description & Scope Justification for Consent Screen",
+      "body": "App Name: [YOUR APP NAME]\nDescription: [YOUR APP NAME] connects your HubSpot CRM to AI agent workflows for automated data synchronization and task execution.\n\nScope Justifications:\n- crm.objects.contacts.read: Allows AI agents to read contact details for account context.\n- crm.objects.contacts.write: Allows AI agents to update contact records automatically.\n- crm.objects.deals.read: Allows AI agents to check sales pipeline and deal status."
+    },
+    {
+      "title": "HubSpot Marketplace Submission Demo Video Outline",
+      "body": "Demo Video Shot List for Marketplace Review:\n1. Show user navigating to [YOUR APP] settings and selecting HubSpot integration.\n2. Show OAuth consent screen with required scopes listed.\n3. Complete login and show successful redirect back to [YOUR APP].\n4. Execute a sample action (e.g. AI agent creating a contact) and show the updated record in HubSpot.\n5. Demonstrate clean disconnection of the integration."
+    }
+  ],
+  "ongoing": [
+    "Maintain the TXT DNS record on your domain provider for continuous HubSpot domain verification.",
+    "Ensure your app maintains at least 3 active production installs to satisfy ongoing Marketplace listing requirements.",
+    "Monitor HubSpot API version deprecations and update OAuth endpoints before v1 API sunset on February 16, 2027."
+  ],
+  "uncertainties": [
+    "Whether HubSpot imposes a hard numerical cap on the total number of custom OAuth apps created by a single developer account."
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "claim": "Any app designed for multi-account installation or marketplace listing must use OAuth.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "quote": "Any app designed for installation by multiple HubSpot accounts or listing on the HubSpot Marketplace must use OAuth."
+    },
+    {
+      "id": "e2",
+      "claim": "Developer apps are managed under Development in your HubSpot account.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "In your HubSpot account, navigate to Development ."
+    },
+    {
+      "id": "e3",
+      "claim": "Composio provides a managed OAuth app, but it displays an unverified warning while awaiting HubSpot approval.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/hubspot",
+      "quote": "HubSpot shows this warning because the default Composio-managed HubSpot OAuth app is still awaiting HubSpot approval."
+    },
+    {
+      "id": "e4",
+      "claim": "Composio-managed app scopes cannot be expanded beyond default optional scopes.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/hubspot",
+      "quote": "With Composio-managed HubSpot auth, you can only remove optional scopes that are already available on the Composio-managed HubSpot app."
+    },
+    {
+      "id": "e5",
+      "claim": "HubSpot redirect URLs must match between HubSpot and Composio auth config, using HTTPS in production.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/hubspot",
+      "quote": "In Redirect URLs , below the credentials, add https://backend.composio.dev/api/v1/auth-apps/add . It must exactly match the oauth_redirect_uri field in your Composio auth config."
+    },
+    {
+      "id": "e6",
+      "claim": "Scopes must be configured in HubSpot as Required or Conditionally required for Composio scopes, and Optional for optional_scopes.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/hubspot",
+      "quote": "Scopes in Composio scopes must be configured in HubSpot as Required or Conditionally required ."
+    },
+    {
+      "id": "e7",
+      "claim": "Signing the Acceptable Use Policy is required to install apps in external accounts beyond developer test accounts.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "Review and sign the Acceptable Use Policy (AUP). Until the AUP is signed, you won’t be able to install your app in accounts other than developer test accounts."
+    },
+    {
+      "id": "e8",
+      "claim": "Unlisted marketplace OAuth apps can be installed in up to 25 production accounts before listing.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "Marketplace OAuth app prior to listing: can be installed in up to 25 accounts ( not including developer test accounts)."
+    },
+    {
+      "id": "e9",
+      "claim": "Privately distributed OAuth apps can be installed in up to 10 allowlisted accounts.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "Privately distributed OAuth apps: can be installed in up to 10 allowlisted accounts ( not including developer test accounts)."
+    },
+    {
+      "id": "e10",
+      "claim": "Developer accounts can create up to 10 test accounts for testing apps.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/getting-started/account-types",
+      "quote": "You can create up to 10 test accounts to test apps and integrations without affecting any real HubSpot data."
+    },
+    {
+      "id": "e11",
+      "claim": "Users can bypass unverified warnings by typing 'I accept the risk' and clicking Connect.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "Then type I accept the risk , and click Connect to authorize the app."
+    },
+    {
+      "id": "e12",
+      "claim": "Initial review for Marketplace listing takes within 10 business days, total process up to 60 days.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "Once you submit your listing, the HubSpot Ecosystem Quality team will complete an initial review within 10 business days."
+    },
+    {
+      "id": "e13",
+      "claim": "App listing requires at least 3 active unique production account installs.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/list-apps/listing-your-app/app-marketplace-listing-requirements",
+      "quote": "your app must have at least three active, unique installs."
+    },
+    {
+      "id": "e14",
+      "claim": "Domain verification requires adding a TXT record to DNS settings and maintaining it.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/manage-apps-in-hubspot",
+      "quote": "To add a verified domain for your apps, add the domain within the developer overview page of your account, then set up a TXT record in your domain provider’s DNS settings:"
+    },
+    {
+      "id": "e15",
+      "claim": "New OAuth app listings and certifications must use the new date-based OAuth v3 endpoints.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/changelog/app-listing-and-app-certification-requirement-updates-for-may-2026",
+      "quote": "Effective immediately, all new app listings, certification submissions, and apps undergoing recertification, must use the new OAuth v3 endpoints."
+    },
+    {
+      "id": "e16",
+      "claim": "Only Super Admins or users with Marketplace Access permissions can install apps.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "quote": "Users installing apps in their HubSpot account must either be a Super Admin or have HubSpot Marketplace Access permissions."
+    },
+    {
+      "id": "e17",
+      "claim": "An app will not show up in Connected Apps unless initial access token and refresh token are exchanged.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+      "quote": "Your app will not appear as a Connected App in a user’s account unless you generate the refresh token and initial access token."
+    },
+    {
+      "id": "e18",
+      "claim": "Composio auth callbacks recommend https://backend.composio.dev/api/v3/toolkits/auth/callback while https://backend.composio.dev/api/v1/auth-apps/add is also supported.",
+      "status": "inferred",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev",
+      "quote": ""
+    }
+  ],
+  "meta": {
+    "method": "agent",
+    "generatedAt": "2026-12-04T17:18:00.267Z",
+    "model": "gemini-3.6-flash",
+    "durationMs": 448824
+  },
+  "checks": [
+    {
+      "evidenceId": "e1",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.406Z"
+    },
+    {
+      "evidenceId": "e2",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.410Z"
+    },
+    {
+      "evidenceId": "e3",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.411Z"
+    },
+    {
+      "evidenceId": "e4",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.413Z"
+    },
+    {
+      "evidenceId": "e5",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.413Z"
+    },
+    {
+      "evidenceId": "e6",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.413Z"
+    },
+    {
+      "evidenceId": "e7",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.674Z"
+    },
+    {
+      "evidenceId": "e8",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.693Z"
+    },
+    {
+      "evidenceId": "e9",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.777Z"
+    },
+    {
+      "evidenceId": "e10",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.789Z"
+    },
+    {
+      "evidenceId": "e11",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.886Z"
+    },
+    {
+      "evidenceId": "e12",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:56.958Z"
+    },
+    {
+      "evidenceId": "e13",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:57.047Z"
+    },
+    {
+      "evidenceId": "e14",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:57.059Z"
+    },
+    {
+      "evidenceId": "e15",
+      "result": "partial",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:57.122Z"
+    },
+    {
+      "evidenceId": "e16",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:57.141Z"
+    },
+    {
+      "evidenceId": "e17",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:17:57.232Z"
+    }
+  ],
+  "probe": {
+    "url": "https://app.hubspot.com/l/developer",
+    "httpStatus": 200,
+    "finalUrl": "https://app.hubspot.com/login?loginRedirectUrl=https%3A%2F%2Fapp.hubspot.com%2Fshortlink%2Fdeveloper",
+    "requiresLogin": true,
+    "note": "Reached the portal (HTTP 200) and hit a sign-in wall. An agent can't go further without your account — this is where you take over.",
+    "checkedAt": "2026-12-04T17:17:56.414Z"
+  }
+}

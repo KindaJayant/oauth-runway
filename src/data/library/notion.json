@@ -1,0 +1,672 @@
+{
+  "app": {
+    "name": "Notion",
+    "slug": "notion",
+    "website": "https://www.notion.so",
+    "category": "Workspace & Knowledge Base",
+    "devPortalUrl": "https://app.notion.com/developers/connections",
+    "docsUrl": "https://developers.notion.com/guides/authorization/overview"
+  },
+  "composio": {
+    "managedApp": "yes",
+    "note": "Composio provides a managed Notion OAuth app for quick setup. You only need your own OAuth app for custom branding, custom Capability combinations, or isolating user tokens; switching from Composio's managed app to your own custom app requires existing users to reconnect."
+  },
+  "verdict": {
+    "difficulty": "self-serve",
+    "headline": "Self-serve OAuth setup with no review required for public launch; an optional Marketplace listing takes 5–10 business days.",
+    "firstConnection": {
+      "label": "15–30 min",
+      "minHours": 0.25,
+      "maxHours": 0.5
+    },
+    "publicLaunch": {
+      "label": "15–30 min",
+      "minHours": 0.25,
+      "maxHours": 0.5
+    }
+  },
+  "tracks": [
+    {
+      "id": "internal",
+      "label": "Single workspace / internal use",
+      "when": "You only need to connect your own Notion workspace or internal team and do not need external workspaces to install the app.",
+      "handsOn": {
+        "label": "15–30 min",
+        "minHours": 0.25,
+        "maxHours": 0.5
+      },
+      "wait": {
+        "label": "None",
+        "minHours": 0,
+        "maxHours": 0
+      },
+      "review": "None",
+      "limits": "Restricted to the single development workspace; installation scope and development workspace cannot be changed after creation. Subject to plan-based rate limits (180 req/min on Free/Plus, 600 req/min on Business/Enterprise; ~3 req/sec for data source queries) and 1000-block / 500KB payload limits.",
+      "evidenceIds": [
+        "e3",
+        "e4",
+        "e15",
+        "e16",
+        "e17",
+        "e24"
+      ]
+    },
+    {
+      "id": "public-unlisted",
+      "label": "Public app (unlisted)",
+      "when": "Any external user or workspace needs to connect via OAuth (the standard track for AI-agent products) without needing discovery in Notion's Marketplace.",
+      "handsOn": {
+        "label": "15–30 min",
+        "minHours": 0.25,
+        "maxHours": 0.5
+      },
+      "wait": {
+        "label": "None",
+        "minHours": 0,
+        "maxHours": 0
+      },
+      "review": "None",
+      "limits": "No user cap or sandbox restrictions; works immediately across arbitrary workspaces. Subject to plan-based rate limits (180 req/min on Free/Plus, 600 req/min on Business/Enterprise; ~3 req/sec for data source queries) and 1000-block / 500KB payload limits.",
+      "evidenceIds": [
+        "e2",
+        "e9",
+        "e10",
+        "e15",
+        "e16",
+        "e17",
+        "e24"
+      ]
+    },
+    {
+      "id": "marketplace",
+      "label": "Public app + Notion Marketplace listing",
+      "when": "You want your public OAuth connection listed and discoverable inside the official Notion Marketplace.",
+      "handsOn": {
+        "label": "2–4 hours",
+        "minHours": 2,
+        "maxHours": 4
+      },
+      "wait": {
+        "label": "5–10 business days (1–2 weeks)",
+        "minHours": 168,
+        "maxHours": 336
+      },
+      "review": "Notion security review and Marketplace listing review required before public listing goes live.",
+      "limits": "OAuth works immediately for external users while waiting on Marketplace approval, subject to standard rate and payload limits. Listing requires a public connection set to Any workspace.",
+      "evidenceIds": [
+        "e10",
+        "e11",
+        "e12",
+        "e13",
+        "e24"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Select required Notion Capabilities",
+      "detail": "Decide which Notion Capabilities your AI agent needs before creating the app: Content (Read, Update, Insert), Comments (Read, Insert), Agents (View sessions and interact with agents, Edit selected agents), and User Info (None, without email, or with email). Minimize capabilities now because changing them later forces existing users to re-authenticate.",
+      "owner": "agent",
+      "trackIds": [],
+      "evidenceIds": [
+        "e5",
+        "e14"
+      ]
+    },
+    {
+      "title": "Switch to your permanent development workspace",
+      "detail": "Log in to Notion, switch to the workspace that should own this integration, and open https://app.notion.com/developers/connections. That workspace permanently becomes the connection's development workspace and cannot be changed later; the connection will only appear in the portal when that workspace is active.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e1",
+        "e4"
+      ]
+    },
+    {
+      "title": "Create the OAuth connection and lock installation scope",
+      "detail": "Click New connection, enter your connection name, and choose OAuth under Authentication method. Set Installable in to Any workspace (for public-unlisted or marketplace tracks) or restrict to your workspace (for internal). Installation scope cannot be changed after creation.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e2",
+        "e3"
+      ]
+    },
+    {
+      "title": "Configure Capabilities and the Composio redirect URI",
+      "detail": "In your Notion connection settings, enable only the Capabilities selected in Step 1. Under OAuth domains & URIs, add https://backend.composio.dev/api/v3/toolkits/auth/callback (or verify and copy the exact callback URL shown in your Composio auth config; use HTTPS with no trailing slash, fragments, or wildcards) and click Create connection / Save.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e5",
+        "e7",
+        "e8",
+        "e23"
+      ]
+    },
+    {
+      "title": "Create a custom auth config in Composio",
+      "detail": "Copy your Notion Client ID and Client Secret into a new custom Notion auth config in Composio. Do not rely on traditional OAuth scopes because Notion enforces Capabilities in the Developer Portal instead. Confirm the redirect URI in Composio matches what you registered in Notion.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e7",
+        "e23",
+        "e25"
+      ]
+    },
+    {
+      "title": "Test authorization and the Notion page picker",
+      "detail": "Initiate a test connection via Composio using your Notion account. In Notion's consent flow, confirm the page picker appears and select at least one page where your account has full access, then verify API calls succeed and check the connection's Health tab for any failures.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e9",
+        "e18",
+        "e19",
+        "e22"
+      ]
+    },
+    {
+      "title": "Prepare Marketplace listing details",
+      "detail": "Draft the listing name, description, category, tags, and prepare listing images/logo, then associate them with your public connection (Installable in: Any workspace) and submit for Notion Marketplace review.",
+      "owner": "you",
+      "trackIds": [
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e11",
+        "e13"
+      ]
+    },
+    {
+      "title": "Wait for Notion Marketplace security review",
+      "detail": "Wait for Notion's review team to respond via email with security review feedback or listing approval (typically 5–10 business days). Your OAuth flow remains usable for direct installs during the wait.",
+      "owner": "provider",
+      "trackIds": [
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e10",
+        "e11",
+        "e12"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "item": "Permanent development workspace",
+      "detail": "You must create the connection while logged into the Notion workspace that will permanently host and display it in the Developer Portal.",
+      "trackIds": [],
+      "evidenceIds": [
+        "e4"
+      ]
+    },
+    {
+      "item": "Exact HTTPS Redirect URI",
+      "detail": "Must register the exact Composio callback URI under OAuth domains & URIs using HTTPS, with no trailing slash, fragments, or wildcards.",
+      "trackIds": [],
+      "evidenceIds": [
+        "e8",
+        "e23"
+      ]
+    },
+    {
+      "item": "Connection-level Capabilities",
+      "detail": "Permissions must be configured in the Notion Developer Portal under Capabilities (Content, Comments, Agents, User Info) rather than passed as OAuth scope parameters.",
+      "trackIds": [],
+      "evidenceIds": [
+        "e5",
+        "e7"
+      ]
+    },
+    {
+      "item": "Any workspace installation scope",
+      "detail": "Connection must be created with Installable in set to Any workspace; this setting is immutable after creation.",
+      "trackIds": [
+        "public-unlisted",
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e2",
+        "e3"
+      ]
+    },
+    {
+      "item": "Marketplace listing assets and security review",
+      "detail": "Requires listing name, description, category, tags, images/logo, and passing Notion's security review.",
+      "trackIds": [
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e11",
+        "e13"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Created app with wrong installation scope or wrong workspace",
+      "signal": "External users cannot install the app, or the integration is missing when you switch workspaces in Notion.",
+      "fix": "Create a brand-new OAuth connection while inside the intended development workspace and set Installable in to Any workspace at creation time.",
+      "evidenceIds": [
+        "e3",
+        "e4"
+      ]
+    },
+    {
+      "issue": "Token exchange fails due to redirect URI mismatch or missing redirect_uri parameter",
+      "signal": "OAuth callback fails during token exchange at POST /v1/oauth/token.",
+      "fix": "Ensure the redirect URI in Notion's OAuth domains & URIs exactly matches the redirect URI in Composio's auth config (no trailing slash, exact v1 vs v3 path match).",
+      "evidenceIds": [
+        "e8",
+        "e23",
+        "e26"
+      ]
+    },
+    {
+      "issue": "Capabilities enabled but agent still cannot read or update pages",
+      "signal": "Search or page fetch returns empty results or 404/object_not_found even though Read/Update content capabilities are enabled.",
+      "fix": "Instruct users to explicitly select the target pages or databases in Notion's OAuth page picker; users can only share pages to which they have full access.",
+      "evidenceIds": [
+        "e18",
+        "e19"
+      ]
+    },
+    {
+      "issue": "Existing refresh token invalidated when a user reconnects",
+      "signal": "Previous connection session stops refreshing or returns unauthorized after a user authorizes the same Notion app again.",
+      "fix": "Avoid prompting already-connected users to re-authorize unless needed; if they reconnect, ensure your app uses the newest Composio connected account/token pair.",
+      "evidenceIds": [
+        "e20"
+      ]
+    },
+    {
+      "issue": "Duplicate writes when retrying 503 responses",
+      "signal": "Duplicate pages, blocks, or comments created after retrying a timed-out Notion API write.",
+      "fix": "Inspect additional_data.retry_guidance on 503 responses before retrying write operations, because Notion may have already persisted the write.",
+      "evidenceIds": [
+        "e21"
+      ]
+    }
+  ],
+  "composioSetup": {
+    "redirectNote": "Register https://backend.composio.dev/api/v3/toolkits/auth/callback in Notion under OAuth domains & URIs, and verify it exactly matches the redirect URI displayed in your Composio auth config (HTTPS, no trailing slash, no fragments or wildcards). Note: Composio's Notion toolkit docs still mention the legacy v1 URI https://backend.composio.dev/api/v1/auth-apps/add, so copy whichever exact URI your Composio dashboard shows.",
+    "credentials": "Paste your Notion Client ID and Client Secret into your custom Notion auth config in Composio. Notion uses Developer Portal Capabilities instead of OAuth scopes, so configure permissions in Notion rather than relying on scope strings. Note that switching an existing app from Composio's managed app to your custom OAuth app requires existing users to reconnect."
+  },
+  "agentDrafts": [
+    {
+      "title": "Capabilities selection checklist for [YOUR APP]",
+      "body": "Before creating your Notion connection at https://app.notion.com/developers/connections, confirm the minimum required Capabilities: (1) Content: enable Read content, and enable Insert content / Update content only if [YOUR APP] creates or edits pages/databases. (2) Comments: enable Read comments or Insert comments only if [YOUR APP] reads or posts page comments. (3) Agents: enable View sessions and interact with agents or Edit selected agents only if integrating with Notion Agents. (4) User Info: choose No user information, User information without email addresses, or User information with email addresses based on whether [YOUR APP] needs user identity mapping. Lock these choices before launch, as changing Capabilities later forces existing public users to re-authenticate."
+    },
+    {
+      "title": "User onboarding note for Notion OAuth page picker",
+      "body": "Before clicking Connect Notion in [YOUR APP]: On the Notion authorization screen, click Select pages to choose which Notion pages or databases [YOUR APP] can access. Only pages where you have Full access will appear in the picker, and [YOUR APP] cannot read or edit any unselected pages."
+    },
+    {
+      "title": "Notion Marketplace listing draft for [YOUR APP]",
+      "body": "Listing Name: [YOUR APP] for Notion. Tagline: Connect [YOUR APP] to your Notion workspace to automate [CORE WORKFLOW, e.g., page summaries, task creation, and knowledge retrieval]. Description: [YOUR APP] integrates with Notion via OAuth 2.0 to read and update only the pages and databases you explicitly share during authorization. Key features: [FEATURE 1], [FEATURE 2], [FEATURE 3]. Suggested Category: [Productivity / AI / Automation]. Security & Data Handling Summary: [YOUR APP] requests only minimum Notion Capabilities, stores OAuth tokens encrypted at rest via Composio, and accesses workspace content strictly within user-selected pages."
+    }
+  ],
+  "ongoing": [
+    "Re-authentication on Capability changes: if you add or modify Capabilities on a public connection, existing users must re-authenticate to grant the updated permissions.",
+    "Monitor API usage and failures: use the new Health tab in the Notion Developer Portal to inspect 24-hour request errors and rate limit hits.",
+    "Track Notion API version updates: Notion API version 2026-12-01 introduced breaking defaults (Notion-flavored Markdown v2 default, single-title search/query default, replace_content_range rejection); coordinate API version upgrades with Composio."
+  ],
+  "uncertainties": [
+    "Redirect URI mismatch across Composio docs vs v3 standard: Composio's Notion toolkit documentation still cites the legacy v1 URL https://backend.composio.dev/api/v1/auth-apps/add, while Composio v3 uses https://backend.composio.dev/api/v3/toolkits/auth/callback; verify the exact URL shown in your Composio auth config screen.",
+    "Maximum number of redirect URIs per Notion OAuth connection is undocumented in Notion's official docs (docs mention behavior when more than one redirect_uri is configured without stating a cap).",
+    "Localhost HTTP redirect URI support (e.g., http://localhost:<port>) is reported in third-party docs for local dev, but Notion's official documentation does not explicitly confirm HTTP localhost exceptions."
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "claim": "OAuth connections are created from Developer connections in the Notion Developer portal.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+      "quote": "Go to Developer connections in the Developer portal and select New connection ."
+    },
+    {
+      "id": "e2",
+      "claim": "Public OAuth connections require choosing OAuth authentication and setting Installable in to Any workspace.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "quote": "Add your redirect URIs , set Installable in to Any workspace , and select Create connection ."
+    },
+    {
+      "id": "e3",
+      "claim": "Installation scope cannot be changed after connection creation.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/oauth-integrations/overview",
+      "quote": "Installation scope cannot be changed after creation. If you later need to make the app available to any workspace, create a new integration."
+    },
+    {
+      "id": "e4",
+      "claim": "The active workspace at creation time permanently becomes the connection's development workspace.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "quote": "The workspace you’re in becomes the connection’s development workspace . It can’t be changed later,"
+    },
+    {
+      "id": "e5",
+      "claim": "Notion Capabilities control which API endpoints and content/user data a connection can access.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/reference/capabilities",
+      "quote": "These capabilities when put together enforce which API endpoints a connection or token can call"
+    },
+    {
+      "id": "e7",
+      "claim": "Notion uses Capabilities instead of traditional OAuth scopes.",
+      "status": "sourced",
+      "sourceType": "third-party",
+      "url": "https://docs.composio.dev/toolkits/notion",
+      "quote": "Notion uses capabilities instead of OAuth scopes."
+    },
+    {
+      "id": "e8",
+      "claim": "Composio's Notion docs specify adding the exact HTTPS redirect URI without trailing slash, fragments, or wildcards (listing the legacy v1 endpoint).",
+      "status": "sourced",
+      "sourceType": "third-party",
+      "url": "https://docs.composio.dev/toolkits/notion",
+      "quote": "Under OAuth domains & URIs , add the redirect URI https://backend.composio.dev/api/v1/auth-apps/add ."
+    },
+    {
+      "id": "e9",
+      "claim": "Public OAuth integrations work immediately without Marketplace submission or review.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/authorization/overview",
+      "quote": "You can start authorization as soon as you configure the integration’s client credentials and redirect URI; Marketplace submission or review is not required."
+    },
+    {
+      "id": "e10",
+      "claim": "Public connections can be used via OAuth independently of being listed on the Notion Marketplace.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "quote": "Public connections work independently of Marketplace listings. Listing on the Marketplace is optional and helps your connection reach a wider audience"
+    },
+    {
+      "id": "e11",
+      "claim": "Public connections require a Notion security review before being listed on the Marketplace.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/overview",
+      "quote": "Public connections must undergo a Notion security review before being listed on the Marketplace ."
+    },
+    {
+      "id": "e12",
+      "claim": "Notion Marketplace review response takes 5–10 business days via email.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "quote": "After submission, expect to hear back from our team within 5-10 business days via email."
+    },
+    {
+      "id": "e13",
+      "claim": "Marketplace submission requires listing name, description, category, tags, images/logo, and a public connection.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/public-integrations/marketplace-listing",
+      "quote": "Listing name and description Category and tags Listing images and logo The public connection to associate with this listing"
+    },
+    {
+      "id": "e14",
+      "claim": "Changing Capabilities on a public connection requires existing users to re-authenticate.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/reference/capabilities",
+      "quote": "For public connections, users will need to re-authenticate with a connection if the capabilities are changed in the time since the user last authenticated"
+    },
+    {
+      "id": "e15",
+      "claim": "Rate limits are 600 requests/min on Business/Enterprise plans and 180 requests/min on all other plans.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/reference/request-limits",
+      "quote": "Business and Enterprise 600 requests per minute (an average of 10 per second) All other plans 180 requests per minute"
+    },
+    {
+      "id": "e16",
+      "claim": "Querying a data source has a separate limit of about 3 requests per second per connection.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/reference/request-limits",
+      "quote": "Querying a data source has a separate limit of about 3 requests per second per connection."
+    },
+    {
+      "id": "e17",
+      "claim": "API payloads are limited to 1000 block elements and 500KB overall.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/reference/request-limits",
+      "quote": "payloads have a maximum size of 1000 block elements and 500KB overall."
+    },
+    {
+      "id": "e18",
+      "claim": "Capabilities alone do not grant access to all pages; users must also grant page-level access.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/connections-and-tokens/overview",
+      "quote": "Capabilities and content access work together: permission to update pages does not grant access to every page."
+    },
+    {
+      "id": "e19",
+      "claim": "The OAuth page picker only shows pages and databases where the authorizing user has full access.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/guides/authorization/overview",
+      "quote": "The page picker only displays pages or databases to which a user has full access"
+    },
+    {
+      "id": "e20",
+      "claim": "Reconnecting the same user to the same Notion app can invalidate the older refresh token.",
+      "status": "sourced",
+      "sourceType": "third-party",
+      "url": "https://docs.composio.dev/toolkits/notion",
+      "quote": "If the same user connects to the same Notion app again, whether it is Composio-managed or custom, Notion can issue a new token pair"
+    },
+    {
+      "id": "e21",
+      "claim": "A write request may succeed in Notion even if it returns HTTP 503 due to response timeout.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/reference/request-limits",
+      "quote": "A write can save its change and still return 503 when Notion runs out of time building the response."
+    },
+    {
+      "id": "e22",
+      "claim": "Internal and public connections have a Health tab in the Developer portal showing 24-hour API request failures and rate limits.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/page/changelog",
+      "quote": "Internal and public connections now have a Health tab in the Developer portal."
+    },
+    {
+      "id": "e23",
+      "claim": "Composio v3 OAuth apps require registering https://backend.composio.dev/api/v3/toolkits/auth/callback and matching the auth config redirect URI.",
+      "status": "inferred",
+      "sourceType": "none",
+      "url": "",
+      "quote": ""
+    },
+    {
+      "id": "e24",
+      "claim": "Estimated developer hands-on time is 15–30 minutes for self-serve OAuth setup and 2–4 hours for Marketplace asset preparation; 5–10 business days corresponds to roughly 1–2 calendar weeks (168–336 hours).",
+      "status": "inferred",
+      "sourceType": "none",
+      "url": "",
+      "quote": ""
+    },
+    {
+      "id": "e25",
+      "claim": "Switching from Composio's managed app to a custom OAuth app requires existing users to reconnect with the new Client ID.",
+      "status": "inferred",
+      "sourceType": "none",
+      "url": "",
+      "quote": ""
+    },
+    {
+      "id": "e26",
+      "claim": "OAuth token exchange at POST /v1/oauth/token requires redirect_uri in the request body if passed in the auth URL or if multiple redirect URIs are configured.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.notion.com/reference/create-a-token",
+      "quote": "The redirect_uri is a required field in the request body for this endpoint if: the redirect_uri query parameter was set"
+    }
+  ],
+  "meta": {
+    "method": "agent",
+    "generatedAt": "2026-12-04T17:02:56.600Z",
+    "model": "gemini-4-hydrogen, gemini-3.8-flash",
+    "durationMs": 514258
+  },
+  "checks": [
+    {
+      "evidenceId": "e1",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:54.897Z"
+    },
+    {
+      "evidenceId": "e2",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:54.898Z"
+    },
+    {
+      "evidenceId": "e3",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:54.898Z"
+    },
+    {
+      "evidenceId": "e4",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:54.899Z"
+    },
+    {
+      "evidenceId": "e5",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:54.899Z"
+    },
+    {
+      "evidenceId": "e7",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:54.899Z"
+    },
+    {
+      "evidenceId": "e8",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.346Z"
+    },
+    {
+      "evidenceId": "e9",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.360Z"
+    },
+    {
+      "evidenceId": "e10",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.374Z"
+    },
+    {
+      "evidenceId": "e11",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.517Z"
+    },
+    {
+      "evidenceId": "e12",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.564Z"
+    },
+    {
+      "evidenceId": "e13",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.574Z"
+    },
+    {
+      "evidenceId": "e14",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.579Z"
+    },
+    {
+      "evidenceId": "e15",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.629Z"
+    },
+    {
+      "evidenceId": "e16",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.733Z"
+    },
+    {
+      "evidenceId": "e17",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.741Z"
+    },
+    {
+      "evidenceId": "e18",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.783Z"
+    },
+    {
+      "evidenceId": "e19",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.811Z"
+    },
+    {
+      "evidenceId": "e20",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.817Z"
+    },
+    {
+      "evidenceId": "e21",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.882Z"
+    },
+    {
+      "evidenceId": "e22",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.899Z"
+    },
+    {
+      "evidenceId": "e26",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:02:55.909Z"
+    }
+  ],
+  "probe": {
+    "url": "https://app.notion.com/developers/connections",
+    "httpStatus": 200,
+    "finalUrl": "https://app.notion.com/developers/connections",
+    "requiresLogin": true,
+    "note": "Reached the portal (HTTP 200) and hit a sign-in wall. An agent can't go further without your account — this is where you take over.",
+    "checkedAt": "2026-12-04T17:02:54.900Z"
+  }
+}

@@ -1,0 +1,100 @@
+# Target library: 100 OAuth apps commonly connected to AI agents. One per line.
+Google Calendar
+Google Drive
+Google Sheets
+Google Docs
+YouTube
+Microsoft Outlook
+Microsoft Teams
+OneDrive
+SharePoint
+Notion
+Linear
+Jira
+Confluence
+Trello
+Asana
+monday.com
+ClickUp
+Airtable
+Figma
+Miro
+Canva
+Dropbox
+Box
+Zoom
+Calendly
+Discord
+Intercom
+Zendesk
+Freshdesk
+HubSpot
+Salesforce
+Pipedrive
+Zoho CRM
+Attio
+Close
+Mailchimp
+Klaviyo
+Stripe
+QuickBooks
+Xero
+Brex
+Ramp
+PayPal
+Square
+Gusto
+Rippling
+BambooHR
+Greenhouse
+Lever
+Workday
+LinkedIn
+X (Twitter)
+Reddit
+Facebook Pages
+Instagram
+TikTok
+Pinterest
+Strava
+Fitbit
+Oura
+Withings
+Todoist
+Evernote
+Dropbox Sign
+PandaDoc
+Typeform
+SurveyMonkey
+Webflow
+WordPress.com
+Wix
+Squarespace
+BigCommerce
+WooCommerce
+Amazon Seller Central
+eBay
+Etsy
+GitLab
+Bitbucket
+Vercel
+Netlify
+Sentry
+Datadog
+PagerDuty
+Snowflake
+Databricks
+Twilio
+RingCentral
+Dialpad
+Aircall
+Gong
+Outreach
+Salesloft
+Apollo
+Front
+Help Scout
+Loom
+Webex
+Basecamp
+Smartsheet
