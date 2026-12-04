@@ -83,7 +83,15 @@ npm run dev                  # http://localhost:3000
 
 Results are in [`eval/RESULTS.md`](eval/RESULTS.md), and the raw agent outputs are in `eval/runs/`.
 
-**First finding:** even the smallest fallback model (`gemini-3.5-flash-lite`) matched ground truth on Spotify's difficulty, managed app, timing and both key facts. But it put one made-up "quote" in its evidence, and the checker caught it. So quote fidelity is the first thing to degrade with weaker models, and the reason the checker exists.
+**First run** (3 apps, on the lite fallback models left after a day of testing used up the main model's free quota): **78% agreement** with ground truth, 80% of key facts, 67% of quotes found.
+
+- **GitHub and Spotify:** fully right on difficulty, managed app and timing, and both found the recent rule changes.
+- **DocuSign: wrong.** It called DocuSign self-serve and missed both the go-live review and the paid-account requirement.
+- **Quotes:** one Spotify "quote" was made up, and the checker flagged it.
+
+**Takeaways:**
+- Small models skip the hard parts, and quote fidelity is the first thing to degrade. That's why the checker exists.
+- Next step: re-run on the main model once quota resets, and compare against these numbers.
 
 ## Evidence summary (curated library)
 
