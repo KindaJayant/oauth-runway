@@ -4,6 +4,7 @@ import { GuideCore, type Guide } from "./schema";
 import { checkAll, probePortal } from "./checks";
 import { saveGenerated, slugify } from "./store";
 import { readPage, searchEnabled, webSearch } from "./web";
+import { openRouterEnabled, orChat, type OrMessage, type OrTool } from "./openrouter";
 
 /**
  * Live guide generation. A code-orchestrated pipeline, not a free-roaming agent:
@@ -20,7 +21,7 @@ import { readPage, searchEnabled, webSearch } from "./web";
  */
 
 /** Tried in order. Free-tier quotas are per model, so a long list keeps the demo alive. */
-const MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-2.5-flash"];
+const MODELS = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"];
 /** Models whose daily quota ran out, skipped until this time (per server instance). */
 const exhaustedUntil = new Map<string, number>();
 const MAX_PAGES = 14;
@@ -81,10 +82,15 @@ Product rules:
 type Call = Parameters<GoogleGenAI["models"]["generateContent"]>[0];
 
 /** Free-tier Gemini returns 503 (overloaded) and 429 (rate limit) often: retry, then fall back. */
+/** Thrown when every model in the chain is out of quota, overloaded or timing out. */
+class CapacityError extends Error {}
+const isCapacityError = (e: unknown) => e instanceof CapacityError;
+
 async function generate(ai: GoogleGenAI, params: Omit<Call, "model">, onRetry?: (msg: string) => void) {
   let lastErr: unknown;
   const available = MODELS.filter((m) => (exhaustedUntil.get(m) ?? 0) < Date.now());
-  for (const model of available.length ? available : MODELS) {
+  if (!available.length) throw new CapacityError("All Gemini models are out of free quota.");
+  for (const model of available) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         // A hung request once cost a run 4 minutes: cap every call.
@@ -96,7 +102,14 @@ async function generate(ai: GoogleGenAI, params: Omit<Call, "model">, onRetry?: 
         const msg = String((e as Error)?.message ?? e);
         const timedOut = /abort|timeout/i.test(msg) || (e as Error)?.name === "TimeoutError";
         const code = Number(msg.match(/"code":\s*(\d{3})/)?.[1] ?? (e as { status?: number }).status ?? 0);
+        // Retired or unavailable to this key: skip it for good.
+        if (code === 404) {
+          exhaustedUntil.set(model, Number.MAX_SAFE_INTEGER);
+          onRetry?.(`${model}: not available to this key, trying next model`);
+          break;
+        }
         if (!timedOut && ![429, 500, 503, 504].includes(code)) throw e;
+        lastErr = new CapacityError(msg.slice(0, 300));
         // Overloaded or hung: one short retry, then move to the next model rather than waiting.
         if (code === 429 && /per day|PerDay/i.test(msg)) {
           exhaustedUntil.set(model, Date.now() + 60 * 60 * 1000);
@@ -116,7 +129,7 @@ async function generate(ai: GoogleGenAI, params: Omit<Call, "model">, onRetry?: 
       }
     }
   }
-  throw lastErr;
+  throw lastErr instanceof CapacityError ? lastErr : new CapacityError(String(lastErr));
 }
 
 const READ_PAGE: FunctionDeclaration = {
@@ -151,76 +164,119 @@ export async function generateGuide(
 
   // ---- 1. Investigate -------------------------------------------------------
   emit({ type: "phase", phase: "investigate", label: `Investigating “${query}”` });
-  const contents: Content[] = [
-    {
-      role: "user",
-      parts: [{ text: `App to investigate: ${query}\nToday's date: ${new Date().toISOString().slice(0, 10)}` }],
-    },
-  ];
-  const read = new Set<string>();
+  const userText = `App to investigate: ${query}\nToday's date: ${new Date().toISOString().slice(0, 10)}`;
+  let read = new Set<string>();
   let pages = 0;
   let searches = 0;
-  let notes = "";
-  for (let turn = 0; turn < MAX_PAGES + 4; turn++) {
-    const budgetLeft = pages < MAX_PAGES;
-    const { res, model } = await generate(
-      ai,
-      {
-        contents,
-        config: {
-          systemInstruction: INVESTIGATE_SYSTEM(withSearch),
-          tools: budgetLeft ? [{ functionDeclarations: withSearch ? [READ_PAGE, WEB_SEARCH] : [READ_PAGE] }] : [],
-        },
-      },
-      note,
-    );
-    usedModels.add(model);
-    const content = res.candidates?.[0]?.content;
-    const calls = res.functionCalls ?? [];
-    if (!content) throw new Error(`The model returned nothing (finish reason: ${res.candidates?.[0]?.finishReason ?? "unknown"}).`);
-    contents.push(content);
-    if (!calls.length) {
-      notes = res.text ?? "";
-      break;
+  let maxPages = MAX_PAGES;
+  let pageChars = 14000;
+
+  /** Runs one tool call for either provider, enforcing budgets in code. */
+  const runTool = async (name: string, args: { url?: string; query?: string }): Promise<Record<string, unknown>> => {
+    try {
+      if (name === "web_search" && args.query) {
+        if (searches >= MAX_SEARCHES) return { error: "Search budget used up. Read pages or follow links instead." };
+        searches++;
+        emit({ type: "search", query: args.query });
+        return { results: await webSearch(args.query, 6) };
+      }
+      if (name === "read_page" && args.url) {
+        if (read.has(args.url)) return { error: "Already read this page; use your earlier notes." };
+        if (pages >= maxPages) return { error: "Page budget used up. Write your notes now." };
+        read.add(args.url);
+        pages++;
+        emit({ type: "read", url: args.url });
+        const p = await readPage(args.url, pageChars);
+        return {
+          url: p.url,
+          status: p.status,
+          title: p.title,
+          text: p.text,
+          links: p.links.slice(0, 60).map((l) => `${l.text} -> ${l.url}`).join("\n"),
+        };
+      }
+      return { error: "Unknown tool or missing argument." };
+    } catch (e) {
+      return { error: String((e as Error).message ?? e) };
     }
-    const responses: Part[] = await Promise.all(
-      calls.map(async (c): Promise<Part> => {
-        const args = (c.args ?? {}) as { url?: string; query?: string };
-        let response: Record<string, unknown>;
+  };
+  const toolDecls = withSearch ? [READ_PAGE, WEB_SEARCH] : [READ_PAGE];
+
+  const investigateGemini = async () => {
+    const contents: Content[] = [{ role: "user", parts: [{ text: userText }] }];
+    for (let turn = 0; turn < maxPages + 4; turn++) {
+      const { res, model } = await generate(
+        ai,
+        {
+          contents,
+          config: {
+            systemInstruction: INVESTIGATE_SYSTEM(withSearch),
+            tools: pages < maxPages ? [{ functionDeclarations: toolDecls }] : [],
+          },
+        },
+        note,
+      );
+      usedModels.add(model);
+      const content = res.candidates?.[0]?.content;
+      const calls = res.functionCalls ?? [];
+      if (!content) throw new Error(`The model returned nothing (finish reason: ${res.candidates?.[0]?.finishReason ?? "unknown"}).`);
+      contents.push(content);
+      if (!calls.length) return res.text ?? "";
+      const responses: Part[] = await Promise.all(
+        calls.map(async (c): Promise<Part> => ({
+          functionResponse: { id: c.id, name: c.name, response: await runTool(c.name ?? "", (c.args ?? {}) as { url?: string }) },
+        })),
+      );
+      if (pages >= maxPages) responses.push({ text: "Page budget reached. Write your final notes now, without tools." });
+      contents.push({ role: "user", parts: responses });
+    }
+    return "";
+  };
+
+  const investigateOpenRouter = async () => {
+    // Free models often have smaller context windows: read fewer, shorter pages.
+    read = new Set();
+    pages = 0;
+    searches = 0;
+    maxPages = 8;
+    pageChars = 6000;
+    const tools: OrTool[] = toolDecls.map((d) => ({
+      type: "function",
+      function: { name: d.name!, description: d.description ?? "", parameters: d.parametersJsonSchema as object },
+    }));
+    const messages: OrMessage[] = [
+      { role: "system", content: INVESTIGATE_SYSTEM(withSearch).replace(`at most ${MAX_PAGES} pages`, `at most ${maxPages} pages`) },
+      { role: "user", content: userText },
+    ];
+    for (let turn = 0; turn < maxPages + 4; turn++) {
+      const { message, model } = await orChat({ messages, tools: pages < maxPages ? tools : undefined }, note);
+      usedModels.add(`openrouter:${model}`);
+      messages.push({ role: "assistant", content: message.content ?? "", tool_calls: message.tool_calls });
+      if (!message.tool_calls?.length) return message.content ?? "";
+      for (const tc of message.tool_calls) {
+        let args = {};
         try {
-          if (c.name === "web_search" && args.query) {
-            if (searches >= MAX_SEARCHES) response = { error: "Search budget used up. Read pages or follow links instead." };
-            else {
-              searches++;
-              emit({ type: "search", query: args.query });
-              response = { results: await webSearch(args.query, 6) };
-            }
-          } else if (c.name === "read_page" && args.url) {
-            if (read.has(args.url)) response = { error: "Already read this page; use your earlier notes." };
-            else if (pages >= MAX_PAGES) response = { error: "Page budget used up. Write your notes now." };
-            else {
-              read.add(args.url);
-              pages++;
-              emit({ type: "read", url: args.url });
-              const p = await readPage(args.url);
-              response = {
-                url: p.url,
-                status: p.status,
-                title: p.title,
-                text: p.text,
-                links: p.links.slice(0, 60).map((l) => `${l.text} -> ${l.url}`).join("\n"),
-              };
-            }
-          } else response = { error: "Unknown tool or missing argument." };
-        } catch (e) {
-          response = { error: String((e as Error).message ?? e) };
-        }
-        return { functionResponse: { id: c.id, name: c.name, response } };
-      }),
-    );
-    if (pages >= MAX_PAGES) responses.push({ text: "Page budget reached. Write your final notes now, without tools." });
-    contents.push({ role: "user", parts: responses });
+          args = JSON.parse(tc.function.arguments || "{}");
+        } catch {}
+        messages.push({ role: "tool", tool_call_id: tc.id, content: JSON.stringify(await runTool(tc.function.name, args)) });
+      }
+      if (pages >= maxPages) messages.push({ role: "user", content: "Page budget reached. Write your final notes now, without tools." });
+    }
+    return "";
+  };
+
+  let useOpenRouter = !process.env.GEMINI_API_KEY;
+  let notes = "";
+  if (!useOpenRouter) {
+    try {
+      notes = await investigateGemini();
+    } catch (e) {
+      if (!openRouterEnabled() || !isCapacityError(e)) throw e;
+      note("All Gemini models are out of free quota or overloaded: switching to OpenRouter free models");
+      useOpenRouter = true;
+    }
   }
+  if (useOpenRouter) notes = await investigateOpenRouter();
   if (!notes.trim()) throw new Error("Investigation produced no notes.");
   note(`${searches} searches · read ${pages} pages · notes: ${notes.length.toLocaleString()} characters`);
 
@@ -230,22 +286,47 @@ export async function generateGuide(
   const prompt = `Developer's request: "${query}"\nToday's date: ${new Date().toISOString().slice(0, 10)}\n\nResearch notes:\n${notes}`;
   let core: GuideCore | null = null;
   let lastError = "";
-  const composeContents: Content[] = [{ role: "user", parts: [{ text: prompt }] }];
-  for (let attempt = 0; attempt < 2 && !core; attempt++) {
+  const history: { role: "user" | "model"; text: string }[] = [{ role: "user", text: prompt }];
+
+  const composeGemini = async () => {
     const { res, model } = await generate(
       ai,
       {
-        contents: composeContents,
-        config: {
-          systemInstruction: COMPOSE_SYSTEM,
-          responseMimeType: "application/json",
-          responseJsonSchema: schema,
-        },
+        contents: history.map((h) => ({ role: h.role, parts: [{ text: h.text }] })),
+        config: { systemInstruction: COMPOSE_SYSTEM, responseMimeType: "application/json", responseJsonSchema: schema },
       },
       note,
     );
     usedModels.add(model);
-    const raw = res.text ?? "";
+    return res.text ?? "";
+  };
+  const composeOpenRouter = async () => {
+    const { message, model } = await orChat(
+      {
+        messages: [
+          { role: "system", content: `${COMPOSE_SYSTEM}\n\nReturn only JSON matching this JSON Schema:\n${JSON.stringify(schema)}` },
+          ...history.map((h) => ({ role: h.role === "model" ? ("assistant" as const) : ("user" as const), content: h.text })),
+        ],
+        response_format: { type: "json_object" },
+      },
+      note,
+    );
+    usedModels.add(`openrouter:${model}`);
+    return (message.content ?? "").replace(/^```(?:json)?\s*|\s*```$/g, "");
+  };
+
+  for (let attempt = 0; attempt < 2 && !core; attempt++) {
+    let raw = "";
+    if (!useOpenRouter) {
+      try {
+        raw = await composeGemini();
+      } catch (e) {
+        if (!openRouterEnabled() || !isCapacityError(e)) throw e;
+        note("Gemini out of capacity: composing with OpenRouter free models");
+        useOpenRouter = true;
+      }
+    }
+    if (useOpenRouter) raw = await composeOpenRouter();
     let parsed: unknown;
     try {
       parsed = JSON.parse(raw);
@@ -259,7 +340,7 @@ export async function generateGuide(
     }
     if (!core) {
       note("Guide didn't match the schema, asking for a fix");
-      composeContents.push({ role: "model", parts: [{ text: raw }] }, { role: "user", parts: [{ text: `That JSON failed validation:\n${lastError}\nReturn the full corrected JSON.` }] });
+      history.push({ role: "model", text: raw }, { role: "user", text: `That JSON failed validation:\n${lastError}\nReturn the full corrected JSON.` });
     }
   }
   if (!core) throw new Error(`Could not produce a valid guide: ${lastError.slice(0, 300)}`);

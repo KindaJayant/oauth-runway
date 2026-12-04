@@ -21,13 +21,21 @@ export async function POST(req: Request) {
         if (existing) {
           emit({ type: "note", text: "A guide for this app already exists." });
           emit({ type: "done", slug: existing.app.slug });
-        } else if (!process.env.GEMINI_API_KEY) {
+        } else if (!process.env.GEMINI_API_KEY && !process.env.OPENROUTER_API_KEY) {
           emit({ type: "error", message: "Server is missing GEMINI_API_KEY." });
         } else {
           await generateGuide(q, emit);
         }
       } catch (err) {
-        emit({ type: "error", message: err instanceof Error ? err.message : String(err) });
+        const msg = err instanceof Error ? err.message : String(err);
+        // This demo runs on free model tiers. Say so plainly instead of showing a raw 429.
+        const quota = /quota|daily limit|429|out of capacity|overloaded|CapacityError/i.test(msg) || err?.constructor?.name === "CapacityError";
+        emit({
+          type: "error",
+          message: quota
+            ? "The free model quota for this demo is used up for today (it resets daily). Browse the library guides, or run it locally with your own free Gemini key — setup takes two minutes (see the README)."
+            : msg,
+        });
       } finally {
         controller.close();
       }

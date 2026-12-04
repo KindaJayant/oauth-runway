@@ -14,7 +14,9 @@ import { LIBRARY_GUIDES } from "@/data/library";
  * (needed on Vercel, whose filesystem is read-only), else to ./.data/generated.
  */
 
-const DATA_DIR = path.join(process.cwd(), ".data", "generated");
+// Vercel's filesystem is read-only except /tmp (per instance, not durable): fine for a
+// demo without Redis, but shareable links only survive while the instance is warm.
+const DATA_DIR = process.env.VERCEL ? "/tmp/runway-generated" : path.join(process.cwd(), ".data", "generated");
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
 const useRedis = Boolean(REDIS_URL && REDIS_TOKEN);
