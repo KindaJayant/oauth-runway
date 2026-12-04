@@ -101,14 +101,14 @@ export function LiveRun() {
       </ol>
 
       {error && (
-        <Panel className="p-4 border-bad/40 text-sm">
+        <Panel className="pb-2 border-bad/40 text-sm">
           <div className="font-medium text-bad">Generation failed</div>
           <div className="text-muted mt-1">{error}</div>
         </Panel>
       )}
 
       <div className="grid gap-4 md:grid-cols-2">
-        <Panel className="p-4">
+        <Panel className="pb-2">
           <h2 className="text-sm font-medium mb-2">Searches ({searches.length})</h2>
           <ul className="space-y-1 text-sm">
             {searches.map((e, i) => (
@@ -119,7 +119,7 @@ export function LiveRun() {
             {!searches.length && <li className="text-muted text-xs">Waiting for the first search…</li>}
           </ul>
         </Panel>
-        <Panel className="p-4">
+        <Panel className="pb-2">
           <h2 className="text-sm font-medium mb-2">Pages read ({reads.length})</h2>
           <ul className="space-y-1 text-xs font-mono break-all">
             {reads.map((e, i) => (
@@ -132,7 +132,7 @@ export function LiveRun() {
       </div>
 
       {(checks.length > 0 || probe) && (
-        <Panel className="p-4">
+        <Panel className="pb-2">
           <h2 className="text-sm font-medium mb-2">Evidence checks (done by code, not the model)</h2>
           {probe && probe.type === "probe" && <p className="text-sm mb-3">🚪 {probe.note}</p>}
           <ul className="space-y-1 text-xs">

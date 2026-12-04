@@ -33,7 +33,7 @@ export async function POST(req: Request) {
         emit({
           type: "error",
           message: quota
-            ? "The free model quota for this demo is used up for today (it resets daily). Browse the library guides, or run it locally with your own free Gemini key — setup takes two minutes (see the README)."
+            ? "The free model quota for this demo is used up for today (it resets daily). Browse the library guides, or run it locally with your own free Gemini key (two-minute setup, see the README)."
             : msg,
         });
       } finally {

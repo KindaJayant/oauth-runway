@@ -2,53 +2,51 @@ import { DIFFICULTY_LABEL, type Guide, type QuoteCheck } from "@/lib/schema";
 
 type Difficulty = Guide["verdict"]["difficulty"];
 
-const DIFF_STYLE: Record<Difficulty, string> = {
-  "self-serve": "bg-ok/10 text-ok border-ok/30",
-  "light-review": "bg-accent/10 text-accent border-accent/30",
-  "formal-review": "bg-warn/10 text-warn border-warn/30",
-  gated: "bg-bad/10 text-bad border-bad/30",
+const DIFF_COLOR: Record<Difficulty, string> = {
+  "self-serve": "var(--ok)",
+  "light-review": "#4d6b8a",
+  "formal-review": "var(--warn)",
+  gated: "var(--bad)",
 };
 
-export function DifficultyBadge({ d }: { d: Difficulty }) {
+/** Plain words with a small square, not a pill. */
+export function DifficultyBadge({ d, className = "" }: { d: Difficulty; className?: string }) {
   return (
-    <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-xs font-medium ${DIFF_STYLE[d]}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${className}`}>
+      <span aria-hidden className="inline-block h-2 w-2" style={{ background: DIFF_COLOR[d] }} />
       {DIFFICULTY_LABEL[d]}
     </span>
   );
 }
 
 export const OWNER_META = {
-  agent: { label: "Agent can do", icon: "◆", cls: "text-accent bg-accent/10 border-accent/30" },
-  you: { label: "You", icon: "●", cls: "text-ink bg-ink/5 border-line" },
-  provider: { label: "Waiting on provider", icon: "◷", cls: "text-warn bg-warn/10 border-warn/30" },
+  agent: { label: "agent", long: "an agent can do or draft it", cls: "bg-mark px-1 text-ink" },
+  you: { label: "you", long: "needs your login, identity, money or judgement", cls: "text-ink" },
+  provider: { label: "wait", long: "the provider reviews; you wait", cls: "text-warn" },
 } as const;
 
 export function OwnerChip({ owner }: { owner: keyof typeof OWNER_META }) {
   const m = OWNER_META[owner];
-  return (
-    <span className={`inline-flex items-center gap-1 whitespace-nowrap rounded border px-1.5 py-0.5 text-[11px] font-medium ${m.cls}`}>
-      <span aria-hidden>{m.icon}</span>
-      {m.label}
-    </span>
-  );
+  return <span className={`font-mono text-xs ${m.cls}`}>{m.label}</span>;
 }
 
 export const CHECK_META: Record<QuoteCheck["result"], { label: string; cls: string }> = {
-  found: { label: "Quote found on source", cls: "text-ok" },
-  partial: { label: "Quote partly matches source", cls: "text-warn" },
-  "not-found": { label: "Quote NOT found on source", cls: "text-bad" },
-  unreachable: { label: "Source unreachable by checker", cls: "text-warn" },
-  "no-quote": { label: "No quote to check", cls: "text-muted" },
+  found: { label: "quote found on the page", cls: "text-ok" },
+  partial: { label: "quote partly matches the page", cls: "text-warn" },
+  "not-found": { label: "quote NOT on the page", cls: "text-bad" },
+  unreachable: { label: "page unreachable by the checker", cls: "text-warn" },
+  "no-quote": { label: "no quote to check", cls: "text-muted" },
 };
 
 export const STATUS_META = {
-  tested: { label: "Tested", cls: "bg-ok/10 text-ok border-ok/30", hint: "Performed in the provider's portal" },
-  sourced: { label: "Sourced", cls: "bg-accent/10 text-accent border-accent/30", hint: "Backed by a cited source" },
-  inferred: { label: "Inferred", cls: "bg-warn/10 text-warn border-warn/30", hint: "Reasoned, not confirmed" },
+  tested: { label: "tested", cls: "text-ok", hint: "Done in the provider's portal" },
+  sourced: { label: "sourced", cls: "text-ink", hint: "Backed by a cited page and quote" },
+  inferred: { label: "inferred", cls: "text-warn", hint: "Reasoned, not confirmed" },
 } as const;
 
+/** A ruled section, not a card. */
 export function Panel({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return <section className={`rounded-xl border border-line bg-panel ${className}`}>{children}</section>;
+  return <section className={`border-t border-line pt-4 ${className}`}>{children}</section>;
 }
 
 export function confidence(g: Guide) {

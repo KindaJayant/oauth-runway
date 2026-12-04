@@ -32,15 +32,14 @@ export default function MethodPage() {
   return (
     <div className="space-y-8 max-w-3xl">
       <div className="space-y-2">
-        <h1 className="text-3xl font-semibold tracking-tight">How we verify</h1>
+        <h1 className="text-4xl font-semibold tracking-tight">How we check</h1>
         <p className="text-muted">
-          The hard part of OAuth setup isn&apos;t the click-path. It&apos;s not knowing whether you&apos;re an hour or six weeks
-          from launch, and whether the guide you found is still true. So every guide is built around two clocks and
-          an evidence trail.
+          Developers rarely get stuck on the clicks. What they can&apos;t tell is whether launch is an hour away or six
+          weeks, and whether the guide they found is still true. So every guide has two clocks and an evidence trail.
         </p>
       </div>
 
-      <Panel className="p-4 space-y-2 text-sm">
+      <Panel className="pb-2 space-y-2 text-sm">
         <h2 className="font-semibold">What we learned about the problem</h2>
         <ul className="list-disc pl-5 space-y-1 text-muted">
           <li><b className="text-ink">The answer to “how long” depends on scopes and audience</b>, not on the app. Gmail is 30 minutes for a demo, about 2 weeks for send-only, and 6+ weeks plus a paid assessment if your agent reads mail. So guides have tracks, not one number.</li>
@@ -51,7 +50,7 @@ export default function MethodPage() {
         </ul>
       </Panel>
 
-      <Panel className="p-4 space-y-3 text-sm">
+      <Panel className="pb-2 space-y-3 text-sm">
         <h2 className="font-semibold">Evidence levels</h2>
         <ul className="space-y-1 text-muted">
           <li><b className="text-ok">Tested</b>: performed in the provider&apos;s portal by a person. No curated claim is marked tested yet: we didn&apos;t create production apps or go through approvals.</li>
@@ -71,7 +70,7 @@ export default function MethodPage() {
         </p>
       </Panel>
 
-      <Panel className="p-4 space-y-2 text-sm">
+      <Panel className="pb-2 space-y-2 text-sm">
         <h2 className="font-semibold">What we corrected</h2>
         <p className="text-muted">
           Assumptions in our first draft (the answers a model gives from memory) compared with current official sources:
@@ -93,7 +92,7 @@ export default function MethodPage() {
         <p className="text-xs text-muted">This is why live generation always researches instead of answering from memory.</p>
       </Panel>
 
-      <Panel className="p-4 space-y-2 text-sm">
+      <Panel className="pb-2 space-y-2 text-sm">
         <h2 className="font-semibold">What the checker caught</h2>
         <ul className="space-y-2">
           {CHECKER_FINDINGS.map(([t, d]) => (
@@ -102,7 +101,7 @@ export default function MethodPage() {
         </ul>
       </Panel>
 
-      <Panel className="p-4 space-y-2 text-sm">
+      <Panel className="pb-2 space-y-2 text-sm">
         <h2 className="font-semibold">Couldn&apos;t verify</h2>
         <ul className="list-disc pl-5 space-y-1 text-muted">
           <li>Real review durations. Providers publish targets; we label community reports as such.</li>

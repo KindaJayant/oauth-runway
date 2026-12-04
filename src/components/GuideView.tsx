@@ -55,8 +55,8 @@ export function GuideView({ guide: g }: { guide: Guide }) {
               key={id}
               href={`#${id}`}
               title={e ? `${STATUS_META[e.status].label}: ${e.claim}` : id}
-              className={`font-mono text-[10px] rounded px-1 border ${
-                !e ? "border-line text-muted" : e.status === "inferred" || bad ? "border-warn/40 text-warn" : "border-accent/30 text-accent"
+              className={`font-mono text-[10px] hover:underline ${
+                !e ? "text-muted" : e.status === "inferred" || bad ? "text-warn" : "text-muted"
               }`}
             >
               {id}
@@ -76,21 +76,21 @@ export function GuideView({ guide: g }: { guide: Guide }) {
           <span>{g.app.category}</span>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight">{g.app.name}</h1>
-          <DifficultyBadge d={g.verdict.difficulty} />
+          <h1 className="text-4xl font-semibold tracking-tight">{g.app.name}</h1>
+          <DifficultyBadge d={g.verdict.difficulty} className="text-sm" />
         </div>
-        <p className="text-lg max-w-3xl">{g.verdict.headline}</p>
-        <div className="flex flex-wrap gap-2 text-xs">
-          <button onClick={() => copy("link")} className="rounded border border-line px-2 py-1 hover:border-accent">
-            {copied === "link" ? "Copied ✓" : "Copy link"}
+        <p className="text-xl leading-snug max-w-3xl">{g.verdict.headline}</p>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          <button onClick={() => copy("link")} className="link">
+            {copied === "link" ? "Copied" : "Copy link"}
           </button>
-          <button onClick={() => copy("md")} className="rounded border border-line px-2 py-1 hover:border-accent">
-            {copied === "md" ? "Copied ✓" : "Copy as Markdown (for an issue/PR)"}
+          <button onClick={() => copy("md")} className="link">
+            {copied === "md" ? "Copied" : "Copy as Markdown"}
           </button>
-          <a href={g.app.devPortalUrl} target="_blank" className="rounded border border-line px-2 py-1 hover:border-accent">
-            Open developer portal ↗
+          <a href={g.app.devPortalUrl} target="_blank" className="link">
+            Developer portal ↗
           </a>
-          <a href={g.app.docsUrl} target="_blank" className="rounded border border-line px-2 py-1 hover:border-accent">
+          <a href={g.app.docsUrl} target="_blank" className="link">
             Official docs ↗
           </a>
         </div>
@@ -98,9 +98,9 @@ export function GuideView({ guide: g }: { guide: Guide }) {
       </div>
 
       {/* Do you even need this? */}
-      <Panel className={`p-4 ${g.composio.managedApp === "yes" ? "border-ok/40" : ""}`}>
-        <div className="text-xs uppercase tracking-wide text-muted">First: do you need your own app?</div>
-        <p className="mt-1 text-sm">
+      <Panel>
+        <h2 className="font-semibold">Do you need your own app?</h2>
+        <p className="mt-1 max-w-3xl">
           <b>
             {g.composio.managedApp === "yes"
               ? "Maybe not. Composio has a managed app for this toolkit."
@@ -114,16 +114,16 @@ export function GuideView({ guide: g }: { guide: Guide }) {
 
       {/* Tracks */}
       <section className="space-y-3">
-        <h2 className="font-semibold">How long? It depends on what you&apos;re building</h2>
-        <div className="flex flex-wrap gap-2" role="tablist">
+        <h2 className="font-semibold">How long? Depends what you&apos;re building</h2>
+        <div className="flex flex-wrap gap-x-6 gap-y-2 border-b border-line" role="tablist">
           {g.tracks.map((t) => (
             <button
               key={t.id}
               role="tab"
               aria-selected={t.id === track?.id}
               onClick={() => setTrackId(t.id)}
-              className={`rounded-lg border px-3 py-2 text-left text-sm ${
-                t.id === track?.id ? "border-accent bg-accent/5" : "border-line hover:border-accent/50"
+              className={`border-b-2 px-1 py-2 text-left text-sm max-w-64 ${
+                t.id === track?.id ? "border-ink" : "border-transparent text-muted hover:text-ink"
               }`}
             >
               <div className="font-medium">{t.label}</div>
@@ -132,7 +132,7 @@ export function GuideView({ guide: g }: { guide: Guide }) {
           ))}
         </div>
         {track && (
-          <Panel className="p-4 grid gap-4 sm:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-4 pt-2">
             <Stat label="Your hands-on work" value={track.handsOn.label} />
             <Stat label="Waiting on provider" value={track.wait.label} tone={track.wait.maxHours > 0 ? "warn" : "ok"} />
             <div className="sm:col-span-2 text-sm space-y-1">
@@ -147,7 +147,7 @@ export function GuideView({ guide: g }: { guide: Guide }) {
               </div>
             </div>
             <Timeline handsOn={track.handsOn.maxHours} wait={track.wait.maxHours} />
-          </Panel>
+          </div>
         )}
       </section>
 
@@ -160,21 +160,21 @@ export function GuideView({ guide: g }: { guide: Guide }) {
           </span>
         </div>
         <div className="flex flex-wrap gap-3 text-xs text-muted">
-          <span className="flex items-center gap-1"><OwnerChip owner="agent" /> an agent can do or draft it</span>
-          <span className="flex items-center gap-1"><OwnerChip owner="you" /> needs your login, identity, money or judgement</span>
-          <span className="flex items-center gap-1"><OwnerChip owner="provider" /> you wait</span>
+          <span className="flex items-center gap-1.5"><OwnerChip owner="agent" /> an agent can do or draft it</span>
+          <span className="flex items-center gap-1.5"><OwnerChip owner="you" /> needs your login, identity, money or judgement</span>
+          <span className="flex items-center gap-1.5"><OwnerChip owner="provider" /> you wait on the provider</span>
         </div>
-        <ol className="space-y-2">
+        <ol>
           {steps.map((s, n) => {
             const isDone = done.includes(s.i);
             return (
               <li key={s.i}>
-                <Panel className={`p-3 flex gap-3 ${isDone ? "opacity-60" : ""}`}>
+                <div className={`py-3 flex gap-3 border-t border-line ${isDone ? "opacity-50" : ""}`}>
                   <input
                     type="checkbox"
                     checked={isDone}
                     onChange={() => setDone(isDone ? done.filter((x) => x !== s.i) : [...done, s.i])}
-                    className="mt-1 h-4 w-4 accent-[var(--accent)]"
+                    className="mt-1 h-4 w-4 accent-[var(--ink)]"
                     aria-label={`Mark step ${n + 1} done`}
                   />
                   <div className="space-y-1 min-w-0">
@@ -189,7 +189,7 @@ export function GuideView({ guide: g }: { guide: Guide }) {
                       <Refs ids={s.evidenceIds} />
                     </p>
                   </div>
-                </Panel>
+                </div>
               </li>
             );
           })}
@@ -197,8 +197,8 @@ export function GuideView({ guide: g }: { guide: Guide }) {
       </section>
 
       {/* Composio */}
-      <Panel className="p-4 space-y-2">
-        <h2 className="font-semibold text-sm">Plugging it into Composio</h2>
+      <Panel className="space-y-2">
+        <h2 className="font-semibold">Plugging it into Composio</h2>
         <p className="text-sm">{g.composioSetup.redirectNote}</p>
         <p className="text-sm text-muted">{g.composioSetup.credentials}</p>
         <CopyField value="https://backend.composio.dev/api/v3/toolkits/auth/callback" />
@@ -206,8 +206,8 @@ export function GuideView({ guide: g }: { guide: Guide }) {
 
       <div className="grid gap-4 md:grid-cols-2">
         {reqs.length > 0 && (
-          <Panel className="p-4">
-            <h2 className="font-semibold text-sm mb-2">What you&apos;ll need</h2>
+          <Panel>
+            <h2 className="font-semibold mb-2">What you&apos;ll need</h2>
             <ul className="space-y-2 text-sm">
               {reqs.map((r, i) => (
                 <li key={i}>
@@ -219,8 +219,8 @@ export function GuideView({ guide: g }: { guide: Guide }) {
           </Panel>
         )}
         {g.blockers.length > 0 && (
-          <Panel className="p-4">
-            <h2 className="font-semibold text-sm mb-2">If you get stuck</h2>
+          <Panel>
+            <h2 className="font-semibold mb-2">If you get stuck</h2>
             <ul className="space-y-3 text-sm">
               {g.blockers.map((b, i) => (
                 <li key={i}>
@@ -243,7 +243,7 @@ export function GuideView({ guide: g }: { guide: Guide }) {
           <p className="text-xs text-muted">The agent pre-wrote the text for the hardest human steps. Edit the [PLACEHOLDERS] before you submit.</p>
           <div className="grid gap-3 md:grid-cols-2">
             {g.agentDrafts.map((a, i) => (
-              <Panel key={i} className="p-4 space-y-2">
+              <Panel key={i} className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <div className="text-sm font-medium">{a.title}</div>
                   <CopyButton text={a.body} />
@@ -258,16 +258,16 @@ export function GuideView({ guide: g }: { guide: Guide }) {
       {(g.ongoing.length > 0 || g.uncertainties.length > 0) && (
         <div className="grid gap-4 md:grid-cols-2">
           {g.ongoing.length > 0 && (
-            <Panel className="p-4">
-              <h2 className="font-semibold text-sm mb-2">After launch</h2>
+            <Panel>
+              <h2 className="font-semibold mb-2">After launch</h2>
               <ul className="list-disc pl-5 space-y-1 text-sm text-muted">
                 {g.ongoing.map((o, i) => <li key={i}>{o}</li>)}
               </ul>
             </Panel>
           )}
           {g.uncertainties.length > 0 && (
-            <Panel className="p-4 border-warn/40">
-              <h2 className="font-semibold text-sm mb-2">Not verified / may change</h2>
+            <Panel>
+              <h2 className="font-semibold mb-2">Not verified, or likely to change</h2>
               <ul className="list-disc pl-5 space-y-1 text-sm text-muted">
                 {g.uncertainties.map((u, i) => <li key={i}>{u}</li>)}
               </ul>
@@ -287,17 +287,17 @@ export function GuideView({ guide: g }: { guide: Guide }) {
           {g.evidence.map((e) => {
             const ck = checkById[e.id];
             return (
-              <div id={e.id} key={e.id} className="scroll-mt-20 rounded-lg border border-line bg-panel p-3 text-sm target:border-accent">
+              <div id={e.id} key={e.id} className="scroll-mt-20 border-t border-line py-3 text-sm target:bg-mark/30">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono text-xs text-muted">{e.id}</span>
-                  <span className={`rounded border px-1.5 text-[11px] ${STATUS_META[e.status].cls}`}>{STATUS_META[e.status].label}</span>
+                  <span className={`font-mono text-[11px] ${STATUS_META[e.status].cls}`}>{STATUS_META[e.status].label}</span>
                   <span className="text-[11px] text-muted">{e.sourceType}</span>
-                  {ck && <span className={`text-[11px] ${CHECK_META[ck.result].cls}`}>● {CHECK_META[ck.result].label}</span>}
+                  {ck && <span className={`text-[11px] ${CHECK_META[ck.result].cls}`}>{CHECK_META[ck.result].label}</span>}
                 </div>
                 <div className="mt-1">{e.claim}</div>
                 {e.quote && <blockquote className="mt-1 border-l-2 border-line pl-2 text-muted italic">“{e.quote}”</blockquote>}
                 {e.url && (
-                  <a href={e.url} target="_blank" className="mt-1 block text-xs text-accent break-all hover:underline">
+                  <a href={e.url} target="_blank" className="mt-1 block text-xs text-muted break-all link">
                     {e.url}
                   </a>
                 )}
@@ -308,14 +308,14 @@ export function GuideView({ guide: g }: { guide: Guide }) {
       </section>
 
       {g.meta.corrections && g.meta.corrections.length > 0 && (
-        <Panel className="p-4">
-          <h2 className="font-semibold text-sm mb-2">What older guides (and our first draft) got wrong</h2>
+        <Panel>
+          <h2 className="font-semibold mb-2">What older guides (and my first draft) got wrong</h2>
           <ul className="space-y-2 text-sm">
             {g.meta.corrections.map((x, i) => (
               <li key={i}>
                 <span className="line-through text-muted">{x.before}</span>
                 <div>→ {x.after}</div>
-                <a href={x.source} target="_blank" className="text-xs text-accent break-all">{x.source}</a>
+                <a href={x.source} target="_blank" className="text-xs text-muted break-all link">{x.source}</a>
               </li>
             ))}
           </ul>
@@ -362,7 +362,7 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "ok
   return (
     <div>
       <div className="text-xs text-muted">{label}</div>
-      <div className={`text-lg font-semibold ${tone === "warn" ? "text-warn" : tone === "ok" ? "text-ok" : ""}`}>{value}</div>
+      <div className={`font-mono text-xl ${tone === "warn" ? "text-warn" : tone === "ok" ? "text-ok" : ""}`}>{value}</div>
     </div>
   );
 }
@@ -375,13 +375,13 @@ function Timeline({ handsOn, wait }: { handsOn: number; wait: number }) {
   const total = a + b || 1;
   return (
     <div className="sm:col-span-4">
-      <div className="flex h-2 overflow-hidden rounded-full bg-line">
-        <div className="bg-accent" style={{ width: `${(a / total) * 100}%` }} />
-        <div className="bg-warn/70" style={{ width: `${(b / total) * 100}%` }} />
+      <div className="flex h-3 bg-line">
+        <div className="bg-ink" style={{ width: `${(a / total) * 100}%` }} />
+        <div className="bg-mark" style={{ width: `${(b / total) * 100}%` }} />
       </div>
       <div className="mt-1 flex justify-between text-[11px] text-muted">
-        <span>■ your work</span>
-        <span>■ waiting (log scale)</span>
+        <span>black: your work</span>
+        <span>yellow: waiting (log scale)</span>
       </div>
     </div>
   );
@@ -396,9 +396,9 @@ function CopyButton({ text }: { text: string }) {
         setOk(true);
         setTimeout(() => setOk(false), 1200);
       }}
-      className="text-xs rounded border border-line px-2 py-0.5 hover:border-accent"
+      className="text-xs link"
     >
-      {ok ? "Copied ✓" : "Copy"}
+      {ok ? "Copied" : "Copy"}
     </button>
   );
 }
@@ -406,7 +406,7 @@ function CopyButton({ text }: { text: string }) {
 function CopyField({ value }: { value: string }) {
   return (
     <div className="flex items-center gap-2">
-      <code className="flex-1 rounded bg-bg border border-line px-2 py-1 text-xs break-all">{value}</code>
+      <code className="flex-1 bg-panel border border-line px-2 py-1 font-mono text-xs break-all">{value}</code>
       <CopyButton text={value} />
     </div>
   );
