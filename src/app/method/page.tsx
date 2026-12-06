@@ -54,7 +54,7 @@ export default function MethodPage() {
       <Panel className="pb-2 space-y-3 text-sm">
         <h2 className="font-semibold">Evidence levels</h2>
         <ul className="space-y-1 text-muted">
-          <li><b className="text-ok">Tested</b>: performed in the provider&apos;s portal by a person. No curated claim is marked tested yet: we didn&apos;t create production apps or go through approvals.</li>
+          <li><b className="text-ok">Tested</b>: performed in the provider&apos;s live portal. So far that&apos;s GitHub: an agent registered a test OAuth app on 2026-12-06 (and deleted it), which showed the docs lagging the UI. No approval process was gone through.</li>
           <li><b className="text-accent">Sourced</b>: an official (or explicitly labelled third-party/community) page plus a verbatim quote.</li>
           <li><b className="text-warn">Inferred</b>: reasoned from indirect evidence. Shown in amber everywhere it&apos;s referenced.</li>
         </ul>

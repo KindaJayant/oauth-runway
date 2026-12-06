@@ -354,6 +354,7 @@ function TrustLine({ g, c }: { g: Guide; c: ReturnType<typeof confidence> }) {
         {c.sourced}/{c.total} claims sourced · {c.found}/{c.checked} quotes found on source
       </a>
       <span>{g.uncertainties.length} open questions</span>
+      {g.meta.testedBy && <span className="basis-full text-ink"><span className="mark">Tested</span> {g.meta.testedBy}</span>}
     </div>
   );
 }

@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Guide } from "./schema";
 import { SEED_GUIDES } from "@/data/guides";
 import { LIBRARY_GUIDES } from "@/data/library";
+import { get as blobGet, list as blobList, put as blobPut } from "@vercel/blob";
 
 /**
  * Guides come from three places:
@@ -10,8 +11,10 @@ import { LIBRARY_GUIDES } from "@/data/library";
  *  - library guides, agent-generated and committed in src/data/library (scripts/promote.mts)
  *  - generated guides, written at runtime by the live agent
  *
- * Generated guides go to Upstash Redis when UPSTASH_REDIS_REST_URL/TOKEN are set
- * (needed on Vercel, whose filesystem is read-only), else to ./.data/generated.
+ * Runtime guides need durable storage so their links can be shared:
+ *   - Vercel Blob (private) when BLOB_READ_WRITE_TOKEN is set — what the live site uses
+ *   - Upstash Redis when UPSTASH_REDIS_REST_URL/TOKEN are set
+ *   - else ./.data/generated (local dev) or /tmp on Vercel (not durable)
  */
 
 // Vercel's filesystem is read-only except /tmp (per instance, not durable): fine for a
@@ -19,7 +22,15 @@ import { LIBRARY_GUIDES } from "@/data/library";
 const DATA_DIR = process.env.VERCEL ? "/tmp/runway-generated" : path.join(process.cwd(), ".data", "generated");
 const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL;
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN;
-const useRedis = Boolean(REDIS_URL && REDIS_TOKEN);
+const useBlob = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+const useRedis = !useBlob && Boolean(REDIS_URL && REDIS_TOKEN);
+const blobPath = (slug: string) => `guides/${slug}.json`;
+
+async function blobRead(pathname: string): Promise<Guide | null> {
+  const r = await blobGet(pathname, { access: "private", useCache: false });
+  if (!r || r.statusCode !== 200) return null;
+  return JSON.parse(await new Response(r.stream).text()) as Guide;
+}
 
 async function redis(cmd: (string | number)[]) {
   const res = await fetch(REDIS_URL!, {
@@ -34,6 +45,15 @@ async function redis(cmd: (string | number)[]) {
 
 export async function saveGenerated(guide: Guide) {
   const slug = guide.app.slug;
+  if (useBlob) {
+    await blobPut(blobPath(slug), JSON.stringify(guide), {
+      access: "private",
+      allowOverwrite: true,
+      addRandomSuffix: false,
+      contentType: "application/json",
+    });
+    return;
+  }
   if (useRedis) {
     await redis(["SET", `guide:${slug}`, JSON.stringify(guide)]);
     await redis(["SADD", "guides", slug]);
@@ -45,6 +65,11 @@ export async function saveGenerated(guide: Guide) {
 
 async function listGenerated(): Promise<Guide[]> {
   try {
+    if (useBlob) {
+      const { blobs } = await blobList({ prefix: "guides/" });
+      const out = await Promise.all(blobs.map((b) => blobRead(b.pathname).catch(() => null)));
+      return out.filter((g): g is Guide => g !== null);
+    }
     if (useRedis) {
       const slugs: string[] = (await redis(["SMEMBERS", "guides"])) ?? [];
       const out = await Promise.all(slugs.map((s) => getGenerated(s)));
@@ -64,6 +89,7 @@ async function listGenerated(): Promise<Guide[]> {
 
 async function getGenerated(slug: string): Promise<Guide | null> {
   try {
+    if (useBlob) return await blobRead(blobPath(slug));
     if (useRedis) {
       const raw = await redis(["GET", `guide:${slug}`]);
       return raw ? (JSON.parse(raw) as Guide) : null;

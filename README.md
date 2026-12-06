@@ -21,7 +21,7 @@ npm run dev                  # http://localhost:3000
 - `npm run check-seeds` re-checks every quote in the curated guides against its live source page and writes `src/data/guides/checks.json`.
 - `npx tsx --env-file=.env.local scripts/batch.mts 10` generates guides for the next 10 apps in `scripts/apps-100.txt`, the path to the 100-app library. Then `npx tsx scripts/promote.mts` ships them with the site.
 - `npx tsx --env-file=.env.local scripts/eval.mts --generate github spotify` runs the agent on apps that have curated guides and scores it against them (see Eval below).
-- **Deploy (Vercel):** set `GEMINI_API_KEY` (plus `EXA_API_KEY` / `OPENROUTER_API_KEY` if you have them). Vercel's filesystem is read-only, so generated guides go to `/tmp` (per instance, not durable). Set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (free tier) to make links to newly generated guides durable. The generate route needs up to 300s (`maxDuration`).
+- **Deploy (Vercel):** set `GEMINI_API_KEY` (plus `EXA_API_KEY` / `OPENROUTER_API_KEY` if you have them). Generated guides need durable storage so their links can be shared: connect a Vercel Blob store (it sets `BLOB_READ_WRITE_TOKEN`; the live site uses a private one). Upstash Redis works too (`UPSTASH_REDIS_REST_URL` / `_TOKEN`). With neither, guides go to `.data/` locally or `/tmp` on Vercel (per instance). The generate route needs up to 300s (`maxDuration`).
 
 ## What I learned, and the decisions it led to
 
@@ -64,7 +64,7 @@ npm run dev                  # http://localhost:3000
    - `web_search(query)`: [Exa](https://exa.ai), only if `EXA_API_KEY` is set, capped at 4 searches per guide (about 1–2¢). Used for recent changes, review times and developer reports.
 
    It follows a checklist (Composio toolkit page, registration steps, review triggers, what works pre-approval, recent changes, common pitfalls), reads at most 14 pages, and records claim, URL and verbatim quote for each fact.
-2. **Compose.** Gemini turns the notes into the guide schema (`src/lib/schema.ts`) via JSON-schema output; zod validates it, with one repair pass. Code then downgrades any "sourced" claim with no URL or quote to "inferred", and anything claiming "tested" (no agent performed a portal action).
+2. **Compose.** Gemini turns the notes into the guide schema (`src/lib/schema.ts`) via JSON-schema output; zod validates it, with one repair pass. Code then downgrades any "sourced" claim with no URL or quote to "inferred", and anything claiming "tested" (the live generator only reads docs; tested claims come from portal runs like the GitHub one below).
 3. **Check.** Plain code fetches every cited URL and searches the page text for the quote (found / partial / not-found / unreachable). It also probes the developer portal for a login wall.
 
 **Why this shape:**
@@ -111,16 +111,26 @@ What the eval taught me:
 - Weak quotes ("Restricted", "$19") were replaced with full sentences.
 
 **What's not verified:**
-- No step is marked **tested** yet. I didn't create production apps or go through approvals. `TESTING.md` is a 30-minute portal walkthrough that upgrades GitHub, Slack and Google steps to tested.
+- Only GitHub is **tested** (below). Slack and Google steps aren't; `TESTING.md` is the 30-minute walkthrough for them. No approval process was gone through.
 - Review durations are provider *targets*. Community-reported waits are labelled as such.
 - Some docs render client-side (Xero) or sit behind bot protection; those show as "unreachable", not false.
+
+## Agent attempted setup: GitHub (tested)
+
+On 2026-12-06 an agent (Claude driving a signed-in Chrome) registered a test OAuth app on a personal GitHub account with the Composio v3 callback, then deleted it. What it found:
+- **No review, about 1 minute.** The app existed immediately with a Client ID.
+- **The docs were behind the UI.** The single "Authorization callback URL" field is now a **Redirect URIs** list (up to 10), each with an **Allow wildcard matching** checkbox that GitHub warns about. The guide now says to leave it off.
+- **"Expire user access tokens" is on by default**, so Composio gets refresh tokens.
+- **Where the agent stopped:** sign-in was already the user's, and the agent didn't generate a client secret. Secrets stay a human step, so they never pass through the agent.
+
+Those claims are marked `tested` in `src/data/guides/github.ts` and the guide page says who tested it and when. Not tested: connecting a real user through Composio (that needs the secret).
 
 ## Limitations / next steps
 
 - **Staleness:** run `check-seeds` on a schedule and flag guides whose quotes disappear (the page changed).
 - **Scope calculator:** paste your scopes, get your track (e.g. suggest `gmail.send` instead of `mail.google.com`).
 - **Feedback:** let developers report real review times to replace targets with observed distributions.
-- **Agent depth:** with a sandbox test account, the agent could drive the portal itself (create the app, set the redirect URI) up to the identity and payment steps.
+- **Agent depth:** the GitHub run shows the agent can drive a portal up to the secret. Next: do it per guide with sandbox accounts, stopping at identity, payment and secrets, and re-run it on a schedule to catch UI drift like the Redirect URIs change.
 - **Free-tier model limits:** this runs on free tiers by choice.
   - Gemini quotas are per model per day, and models are often overloaded (503). The agent retries, times out hung calls and falls back across models, then to OpenRouter (50 free requests/day).
   - When everything is used up, the site says so plainly and points to the library.

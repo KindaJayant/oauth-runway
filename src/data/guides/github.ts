@@ -16,7 +16,7 @@ export const github: Guide = {
   },
   verdict: {
     difficulty: "self-serve",
-    headline: "No review: you can register an OAuth app and connect in about 10 minutes. The catch is that organizations can block it until an owner approves.",
+    headline: "No review (tested): registering the OAuth app took about a minute and it was usable immediately. The catch is that organizations can block it until an owner approves.",
     firstConnection: d("10–15 min", 0.17, 0.25),
     publicLaunch: d("Same day", 0.17, 4),
   },
@@ -58,18 +58,18 @@ export const github: Guide = {
       evidenceIds: ["e1"],
     },
     {
-      title: "Fill in the four fields",
-      detail: "Application name (shown to users), Homepage URL, optional description, and the Authorization callback URL: paste the Composio callback. You can add up to 10 callback URLs, for example a separate one for local development.",
+      title: "Fill in the form",
+      detail: "Application name (shown to users), Homepage URL, optional description, then under Redirect URIs paste the Composio callback. You can add up to 10 redirect URIs (e.g. one for local dev). Leave 'Allow wildcard matching' off: it lets tokens go to any subdomain or path. Leave 'Expire user access tokens' on (it's the default). Device Flow isn't needed. An agent filled this form in our test; you only need to be signed in.",
       owner: "agent",
       trackIds: [],
-      evidenceIds: ["e1", "e2"],
+      evidenceIds: ["e1", "e2", "e9", "e10"],
     },
     {
-      title: "Generate a client secret and add it to Composio",
-      detail: "Click Generate a new client secret and copy it right away. Create a custom auth config in Composio with the Client ID and secret, and request only the scopes your agent needs (e.g. repo, read:org).",
+      title: "Register, then generate a client secret and add it to Composio",
+      detail: "Click Register application: the app exists immediately with its Client ID, no review. The secret is a separate step: click Generate a new client secret and copy it right away (it's shown once). Keep this step human, so the secret never passes through an agent. Create a custom auth config in Composio with the Client ID and secret, and request only the scopes your agent needs (e.g. repo, read:org).",
       owner: "you",
       trackIds: [],
-      evidenceIds: [],
+      evidenceIds: ["e8"],
     },
     {
       title: "Test with your own account",
@@ -105,6 +105,12 @@ export const github: Guide = {
       evidenceIds: ["e4", "e5"],
     },
     {
+      issue: "Tokens sent somewhere you don't control",
+      signal: "'Allow wildcard matching' was ticked on a redirect URI",
+      fix: "Untick it. Wildcard matching sends tokens to every subdomain and path under that URI; GitHub warns to enable it only if you control all of them.",
+      evidenceIds: ["e9"],
+    },
+    {
       issue: "redirect_uri_mismatch",
       signal: "GitHub shows 'The redirect_uri MUST match the registered callback URL'",
       fix: "Without wildcard matching, the redirect must match a registered callback exactly. Paste the Composio callback character for character.",
@@ -120,7 +126,7 @@ export const github: Guide = {
   ],
   ongoing: ["None from GitHub. Rotate the client secret if it's ever exposed."],
   uncertainties: [
-    "GitHub's docs describe registering without any review step. That there's no review is inferred, not quoted.",
+    "Connecting a real user through Composio with this app wasn't tested (it needs a client secret, which we kept out of the agent's hands).",
     "GitHub Marketplace listing is optional for free apps (paid plans need publisher verification); review times for listings were not researched.",
   ],
   evidence: [
@@ -130,13 +136,25 @@ export const github: Guide = {
     { id: "e4", claim: "Org OAuth app access restrictions are on by default", status: "sourced", sourceType: "official", url: "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions", quote: "OAuth app access restrictions are enabled by default" },
     { id: "e5", claim: "Unapproved OAuth apps can't access an org's private resources", status: "sourced", sourceType: "official", url: "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions", quote: "API access to private organization resources is not available for unapproved OAuth apps" },
     { id: "e6", claim: "Limit of 10 tokens per user/application/scope", status: "sourced", sourceType: "official", url: "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps", quote: "limit of ten tokens that are issued per user/application/scope combination" },
+    { id: "e8", claim: "Registering an OAuth app has no review: it exists immediately with a Client ID; the client secret is generated separately", status: "tested", sourceType: "none", url: "https://github.com/settings/applications/new", quote: "" },
+    { id: "e9", claim: "The form now has a 'Redirect URIs' list (up to 10) with a per-URI 'Allow wildcard matching' option", status: "tested", sourceType: "none", url: "https://github.com/settings/applications/new", quote: "" },
+    { id: "e10", claim: "'Expire user access tokens' is ticked by default on new OAuth apps (refresh tokens issued)", status: "tested", sourceType: "none", url: "https://github.com/settings/applications/new", quote: "" },
     { id: "e7", claim: "GitHub prefers GitHub Apps over OAuth apps", status: "sourced", sourceType: "official", url: "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps", quote: "GitHub Apps are preferred over OAuth apps" },
   ],
-  meta: CURATED_META("2026-12-04", [
+  meta: {
+    ...CURATED_META("2026-12-06", [
+    {
+      before: "One 'Authorization callback URL' field",
+      after: "A 'Redirect URIs' list with up to 10 entries, each with an 'Allow wildcard matching' checkbox (seen in the portal, Dec 2026)",
+      source: "https://github.com/settings/applications/new",
+    },
     {
       before: "OAuth apps allow a single callback URL",
       after: "Up to 10 callback URLs since Aug 2026, and new apps get short-lived tokens with refresh by default",
       source: "https://github.blog/changelog/2026-08-14-multiple-redirect-uris-and-token-refresh-for-oauth-apps/",
     },
-  ]),
+    ]),
+    testedBy:
+      "2026-12-06: an agent (Claude driving a signed-in Chrome) registered a test OAuth app on a personal GitHub account with the Composio v3 callback, recorded the form, then deleted the app. About 1 minute, no review. It stopped before generating a client secret: that's the human step.",
+  },
 };
