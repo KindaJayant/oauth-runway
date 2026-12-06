@@ -51,8 +51,12 @@ export function Panel({ children, className = "" }: { children: React.ReactNode;
 
 export function confidence(g: Guide) {
   const total = g.evidence.length;
-  const sourced = g.evidence.filter((e) => e.status !== "inferred").length;
-  const found = (g.checks ?? []).filter((c) => c.result === "found" || c.result === "partial").length;
-  const checked = (g.checks ?? []).filter((c) => c.result !== "no-quote").length;
-  return { total, sourced, found, checked };
+  const tested = g.evidence.filter((e) => e.status === "tested").length;
+  const sourced = g.evidence.filter((e) => e.status === "sourced").length;
+  const inferred = total - tested - sourced;
+  const checks = g.checks ?? [];
+  const found = checks.filter((c) => c.result === "found").length;
+  const partial = checks.filter((c) => c.result === "partial").length;
+  const checked = checks.filter((c) => c.result !== "no-quote").length;
+  return { total, tested, sourced, inferred, found, partial, checked };
 }

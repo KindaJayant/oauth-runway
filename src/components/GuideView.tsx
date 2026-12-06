@@ -1,23 +1,45 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import type { Guide } from "@/lib/schema";
 import { guideToMarkdown } from "@/lib/markdown";
 import { CHECK_META, DifficultyBadge, OwnerChip, Panel, STATUS_META, confidence } from "./ui";
 
+const LOCAL_EVENT = "runway-local";
+function subscribeLocal(cb: () => void) {
+  window.addEventListener("storage", cb);
+  window.addEventListener(LOCAL_EVENT, cb);
+  return () => {
+    window.removeEventListener("storage", cb);
+    window.removeEventListener(LOCAL_EVENT, cb);
+  };
+}
+
+// Per-browser state (chosen track, ticked steps). The server snapshot is null,
+// so the first render matches SSR and the saved value appears after hydration.
 function useLocal<T>(key: string, initial: T) {
-  const [v, setV] = useState<T>(initial);
-  useEffect(() => {
+  const raw = useSyncExternalStore(
+    subscribeLocal,
+    () => {
+      try {
+        return localStorage.getItem(key);
+      } catch {
+        return null;
+      }
+    },
+    () => null,
+  );
+  let v = initial;
+  if (raw) {
     try {
-      const raw = localStorage.getItem(key);
-      if (raw) setV(JSON.parse(raw));
+      v = JSON.parse(raw) as T;
     } catch {}
-  }, [key]);
+  }
   const set = (next: T) => {
-    setV(next);
     try {
       localStorage.setItem(key, JSON.stringify(next));
     } catch {}
+    window.dispatchEvent(new Event(LOCAL_EVENT));
   };
   return [v, set] as const;
 }
@@ -43,7 +65,7 @@ export function GuideView({ guide: g }: { guide: Guide }) {
     setTimeout(() => setCopied(null), 1500);
   };
 
-  const Refs = ({ ids }: { ids: string[] }) =>
+  const refs = (ids: string[]) =>
     ids.length ? (
       <span className="ml-1 inline-flex gap-1 align-middle">
         {ids.map((id) => {
@@ -139,7 +161,7 @@ export function GuideView({ guide: g }: { guide: Guide }) {
               <div>
                 <span className="text-muted">Review: </span>
                 {track.review}
-                <Refs ids={track.evidenceIds} />
+                {refs(track.evidenceIds)}
               </div>
               <div>
                 <span className="text-muted">Before/without approval: </span>
@@ -186,7 +208,7 @@ export function GuideView({ guide: g }: { guide: Guide }) {
                     </div>
                     <p className="text-sm text-muted">
                       {s.detail}
-                      <Refs ids={s.evidenceIds} />
+                      {refs(s.evidenceIds)}
                     </p>
                   </div>
                 </div>
@@ -212,7 +234,7 @@ export function GuideView({ guide: g }: { guide: Guide }) {
               {reqs.map((r, i) => (
                 <li key={i}>
                   <b>{r.item}.</b> <span className="text-muted">{r.detail}</span>
-                  <Refs ids={r.evidenceIds} />
+                  {refs(r.evidenceIds)}
                 </li>
               ))}
             </ul>
@@ -228,7 +250,7 @@ export function GuideView({ guide: g }: { guide: Guide }) {
                   <div className="text-muted">You&apos;ll see: {b.signal}</div>
                   <div>
                     Fix: {b.fix}
-                    <Refs ids={b.evidenceIds} />
+                    {refs(b.evidenceIds)}
                   </div>
                 </li>
               ))}
@@ -351,7 +373,7 @@ function TrustLine({ g, c }: { g: Guide; c: ReturnType<typeof confidence> }) {
         · {date}
       </span>
       <a href="#evidence" className="hover:text-ink">
-        {c.sourced}/{c.total} claims sourced · {c.found}/{c.checked} quotes found on source
+        {c.total} claims: {c.tested ? `${c.tested} tested, ` : ""}{c.sourced} sourced{c.inferred ? `, ${c.inferred} inferred` : ""} · {c.found}/{c.checked} quotes found on source{c.partial ? ` (+${c.partial} partial)` : ""}
       </a>
       <span>{g.uncertainties.length} open questions</span>
       {g.meta.testedBy && <span className="basis-full text-ink"><span className="mark">Tested</span> {g.meta.testedBy}</span>}
