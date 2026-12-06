@@ -3,244 +3,596 @@
     "name": "DocuSign",
     "slug": "docusign",
     "website": "https://www.docusign.com",
-    "category": "E-Signature",
-    "devPortalUrl": "https://developers.docusign.com/",
-    "docsUrl": "https://developers.docusign.com/platform/auth/"
+    "category": "Electronic Signature & Agreement Cloud",
+    "devPortalUrl": "https://devconsole.docusign.com/apps",
+    "docsUrl": "https://developers.docusign.com/platform/auth"
   },
   "composio": {
     "managedApp": "no",
-    "note": "Composio does not provide a managed DocuSign app. You must create an Integration Key in your own DocuSign developer account and input those credentials into Composio."
+    "note": "Composio does not provide a managed OAuth app for DocuSign. Developers must register their own Integration Key and Secret Key in DocuSign and provide them in Composio custom auth configuration."
   },
   "verdict": {
-    "difficulty": "self-serve",
-    "headline": "You can go live instantly via the self-service streamlined Go-Live experience in the DocuSign Admin portal.",
+    "difficulty": "light-review",
+    "headline": "Developer sandbox connects in 15–30 minutes; launching in production requires Go-Live review (24–48 hours) and a paid account with Identity Verification.",
     "firstConnection": {
       "label": "15–30 min",
       "minHours": 0.25,
       "maxHours": 0.5
     },
     "publicLaunch": {
-      "label": "15–30 min",
-      "minHours": 0.25,
-      "maxHours": 0.5
+      "label": "24–48 hours",
+      "minHours": 24,
+      "maxHours": 48
     }
   },
   "tracks": [
     {
-      "id": "self-serve-go-live",
-      "label": "Standard Integration",
-      "when": "All integrations use the automated Go-Live process.",
+      "id": "dev-demo",
+      "label": "Developer Sandbox / Testing",
+      "when": "Testing integrations in the DocuSign demo environment (account-d.docusign.com)",
       "handsOn": {
         "label": "15–30 min",
         "minHours": 0.25,
         "maxHours": 0.5
       },
       "wait": {
-        "label": "Instant",
+        "label": "0 min",
         "minHours": 0,
         "maxHours": 0
       },
-      "review": "Automated validation",
-      "limits": "None (unrestricted)",
+      "review": "None",
+      "limits": "Restricted to developer sandbox (https://demo.docusign.net); burst limit of 200 requests / 30 sec.",
       "evidenceIds": [
-        "e4",
-        "e5"
+        "e1",
+        "e16",
+        "e18"
+      ]
+    },
+    {
+      "id": "private-prod",
+      "label": "Private / Custom Production App",
+      "when": "Promoting an integration key to run against live DocuSign production accounts for your organization or internal users",
+      "handsOn": {
+        "label": "1–2 hours",
+        "minHours": 1,
+        "maxHours": 2
+      },
+      "wait": {
+        "label": "24–48 hours",
+        "minHours": 24,
+        "maxHours": 48
+      },
+      "review": "Go-Live Review & Account Identity Verification (IDV)",
+      "limits": "Requires paid production DocuSign account (or ISV partner management account).",
+      "evidenceIds": [
+        "e10",
+        "e11",
+        "e13",
+        "e14"
+      ]
+    },
+    {
+      "id": "public-partner",
+      "label": "Public / Marketplace Integration",
+      "when": "Building a multi-tenant application intended for third-party DocuSign users",
+      "handsOn": {
+        "label": "4–8 hours",
+        "minHours": 4,
+        "maxHours": 8
+      },
+      "wait": {
+        "label": "2–14 days",
+        "minHours": 48,
+        "maxHours": 336
+      },
+      "review": "DocuSign Partner Program onboarding & formal integration review",
+      "limits": "Must join DocuSign Partner Program prior to public production release.",
+      "evidenceIds": [
+        "e10",
+        "e12",
+        "e14"
       ]
     }
   ],
   "steps": [
     {
-      "title": "Create Integration Key",
-      "detail": "Sign in to your DocuSign account. Go to Admin -> Integrations -> Apps and Keys. Click 'Add App and Integration Key'. Provide a name and select 'Authorization Code Grant'.",
+      "title": "Create Developer Account & Access Developer Console",
+      "detail": "Log into the DocuSign Developer Console (devconsole.docusign.com/apps) or navigate to Settings > Integrations > Apps and Keys in your developer account. Ensure you have Developer Admin or Full Developer access.",
       "owner": "you",
-      "trackIds": [
-        "self-serve-go-live"
-      ],
+      "trackIds": [],
       "evidenceIds": [
-        "e3"
-      ]
-    },
-    {
-      "title": "Configure Redirect URI and Secret",
-      "detail": "Add 'https://backend.composio.dev/api/v1/auth-apps/add' as the Redirect URI. Click 'Add Secret Key', copy it immediately, and save it securely.",
-      "owner": "you",
-      "trackIds": [
-        "self-serve-go-live"
-      ],
-      "evidenceIds": [
-        "e3",
+        "e1",
         "e7"
       ]
     },
     {
-      "title": "Promote to Production",
-      "detail": "In the Apps and Keys page, trigger the 'Go-Live' flow. The system will perform automated validation and promote your key instantly if it meets criteria.",
+      "title": "Add App & Configure Authorization Code Grant",
+      "detail": "Click Add App / Integration Key. Enter your App Name. Under Authentication, select Confidential Grant by setting 'User Application' to 'Yes' (indicating the application can securely store a secret key).",
+      "owner": "agent",
+      "trackIds": [],
+      "evidenceIds": [
+        "e7",
+        "e8"
+      ]
+    },
+    {
+      "title": "Register Composio Redirect URIs",
+      "detail": "Under Redirect URIs, click + Add URI and enter https://backend.composio.dev/api/v3/toolkits/auth/callback (or https://backend.composio.dev/api/v1/auth-apps/add). Ensure no fragment identifiers (#) are in the URL string.",
+      "owner": "agent",
+      "trackIds": [],
+      "evidenceIds": [
+        "e4",
+        "e9",
+        "e22"
+      ]
+    },
+    {
+      "title": "Generate Secret Key & Record Credentials",
+      "detail": "Under Secret Keys, click Add Secret Key. Immediately copy the Integration Key (GUID) and the newly generated Secret Key. The secret key is displayed ONCE and permanently masked thereafter.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e7",
+        "e19"
+      ]
+    },
+    {
+      "title": "Configure Composio Custom Auth",
+      "detail": "In Composio, set up custom auth for DocuSign. Input the Integration Key as Client ID and Secret Key as Client Secret. For dev/demo, set the authorization base URL to https://account-d.docusign.com. Request required scopes (default: signature impersonation). Wait up to 5 minutes before testing to account for propagation delays.",
+      "owner": "agent",
+      "trackIds": [],
+      "evidenceIds": [
+        "e3",
+        "e5",
+        "e6",
+        "e20"
+      ]
+    },
+    {
+      "title": "Pass Identity Verification & Submit for Go-Live Review",
+      "detail": "When ready for production, complete account-level Identity Verification (IDV) in the Developer Console. Execute Go-Live promotion from your developer account to your paid production account. Review takes 24–48 hours if manual verification is triggered.",
       "owner": "you",
       "trackIds": [
-        "self-serve-go-live"
+        "private-prod",
+        "public-partner"
       ],
       "evidenceIds": [
-        "e4"
+        "e10",
+        "e11",
+        "e13",
+        "e14"
+      ]
+    },
+    {
+      "title": "Re-configure Production Credentials in Composio",
+      "detail": "After Go-Live approval, log into the production DocuSign account. Secret keys and redirect URIs do not transfer automatically. Generate a new secret key in production, set redirect URIs, update Composio auth config, and switch authorization URL to https://account.docusign.com.",
+      "owner": "you",
+      "trackIds": [
+        "private-prod",
+        "public-partner"
+      ],
+      "evidenceIds": [
+        "e5",
+        "e15"
       ]
     }
   ],
   "requirements": [
     {
-      "item": "DocuSign Account",
-      "detail": "Must have an account with Admin permissions to access the Apps and Keys section.",
-      "trackIds": [
-        "self-serve-go-live"
-      ],
+      "item": "DocuSign Developer Account",
+      "detail": "Free sandbox account created via developers.docusign.com/sandbox for initial integration key creation.",
+      "trackIds": [],
       "evidenceIds": [
-        "e1"
+        "e1",
+        "e16"
       ]
     },
     {
-      "item": "Exact Redirect URI",
-      "detail": "Must match your Composio setup exactly. Use https://backend.composio.dev/api/v1/auth-apps/add.",
+      "item": "Paid Production Account",
+      "detail": "Required to promote an integration key from demo to production environment.",
       "trackIds": [
-        "self-serve-go-live"
+        "private-prod",
+        "public-partner"
       ],
       "evidenceIds": [
-        "e3"
+        "e11"
+      ]
+    },
+    {
+      "item": "Account-Level Identity Verification (IDV)",
+      "detail": "Account administrators must complete identity verification before submitting apps for Go-Live promotion.",
+      "trackIds": [
+        "private-prod",
+        "public-partner"
+      ],
+      "evidenceIds": [
+        "e13"
+      ]
+    },
+    {
+      "item": "DocuSign Partner Program Membership",
+      "detail": "Mandatory requirement if releasing a public third-party integration for general external customers.",
+      "trackIds": [
+        "public-partner"
+      ],
+      "evidenceIds": [
+        "e12"
       ]
     }
   ],
   "blockers": [
     {
-      "issue": "Client secret lost",
-      "signal": "Secret key masked in portal",
-      "fix": "Generate a new Secret Key in the Apps and Keys configuration; you cannot recover the old one.",
+      "issue": "2-Minute Authorization Code Expiration",
+      "signal": "OAuth exchange fails with an invalid authorization code error during auth callback.",
+      "fix": "Ensure token exchange occurs immediately upon redirect. Do not delay code-to-token swap.",
       "evidenceIds": [
-        "e7"
+        "e17"
       ]
     },
     {
-      "issue": "Environment mismatch",
-      "signal": "Auth error during connection",
-      "fix": "Ensure the authorization URL in Composio matches your environment: use account-d.docusign.com for demo/sandbox or account.docusign.com for production.",
+      "issue": "5-Minute Propagation Delay",
+      "signal": "Redirect URI mismatch or invalid client secret error immediately after creating or editing keys/URIs.",
+      "fix": "Wait at least 5 minutes after saving app configuration changes in DocuSign before initiating OAuth authentication.",
       "evidenceIds": [
-        "e8"
+        "e20"
+      ]
+    },
+    {
+      "issue": "Over-Polling Envelope Status (>1 req / 15 min)",
+      "signal": "App gets flagged for rate limit violations and fails the automated Go-Live audit.",
+      "fix": "Replace polling with DocuSign Connect webhooks, or restrict GET envelope status checks to intervals > 15 minutes.",
+      "evidenceIds": [
+        "e21"
+      ]
+    },
+    {
+      "issue": "Missing Secret Keys / URIs in Production After Go-Live",
+      "signal": "OAuth calls fail in production immediately after promoting integration key.",
+      "fix": "Manually recreate secret keys and redirect URIs in the production DocuSign account post-promotion.",
+      "evidenceIds": [
+        "e15"
       ]
     }
   ],
   "composioSetup": {
-    "redirectNote": "Use https://backend.composio.dev/api/v1/auth-apps/add as the redirect URI in your DocuSign app. This must match the URI configured in the Composio auth app settings.",
-    "credentials": "Paste your Integration Key (Client ID) and Secret (Client Secret) from the DocuSign Apps and Keys page into the Composio custom auth provider configuration."
+    "redirectNote": "Add https://backend.composio.dev/api/v3/toolkits/auth/callback (or legacy https://backend.composio.dev/api/v1/auth-apps/add) under Redirect URIs in DocuSign Developer Console. Match exact string without fragment parameters.",
+    "credentials": "Set Client ID to your DocuSign Integration Key (GUID) and Client Secret to your generated Secret Key. Set full authorization URL to https://account-d.docusign.com for developer mode or https://account.docusign.com for production mode. Default scopes: signature impersonation."
   },
   "agentDrafts": [
     {
-      "title": "Scope Justification",
-      "body": "This application uses the [YOUR APP NAME] integration to securely read document status and submit envelopes for signature via the eSignature REST API, requiring 'signature' and 'impersonation' permissions for authorized users."
+      "title": "Go-Live Application Description & Scopes Justification",
+      "body": "Application [YOUR APP NAME] integrates with DocuSign to automate envelope creation and tracking for document signers. Requested scopes include 'signature' to send and view envelope statuses, and 'impersonation' for automated workflow triggers."
+    },
+    {
+      "title": "Composio Auth Config Parameters",
+      "body": "Integration Key (Client ID): [YOUR_INTEGRATION_KEY_GUID]\nClient Secret: [YOUR_CLIENT_SECRET]\nAuthorization URL: https://account-d.docusign.com\nScopes: signature impersonation extended"
     }
   ],
   "ongoing": [
-    "Annual audit of account security settings",
-    "Monitoring API usage to ensure no rate limit hitting"
+    "Ensure periodic refresh token rotation within 30-day window (use 'extended' scope for 30-day refresh windows).",
+    "Maintain DocuSign Partner Program membership if maintaining a public marketplace integration."
   ],
   "uncertainties": [
-    "Exact technical conditions for failing the automated Go-Live validation check."
+    "Exact maximum limit of allowed redirect URIs per integration key (documentation mentions 'one or more' but does not specify a hard numerical limit)."
   ],
   "evidence": [
     {
       "id": "e1",
-      "claim": "Admin role required for app setup",
+      "claim": "The DocuSign Developer Console manages integration keys across demo and production.",
       "status": "sourced",
       "sourceType": "official",
-      "url": "https://developers.docusign.com/",
-      "quote": "Sign in to DocuSign and click Admin in the top navigation. If you don't see it, ask your account owner for the Admin role."
+      "url": "https://developers.docusign.com/platform/create-ik-developer-console",
+      "quote": "The Docusign Developer Console is the single location where you can manage integration keys (IKs) across both the demo and production environments."
+    },
+    {
+      "id": "e2",
+      "claim": "DocuSign uses OAuth 2.0 to secure API requests.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/auth",
+      "quote": "Docusign uses OAuth 2.0 to secure your API requests."
     },
     {
       "id": "e3",
-      "claim": "Integration key creation process and redirect URI requirement",
+      "claim": "Composio managed OAuth is not available for DocuSign.",
       "status": "sourced",
       "sourceType": "official",
       "url": "https://docs.composio.dev/toolkits/docusign",
-      "quote": "Under Additional Settings > Redirect URIs, click + Add URI and enter https://backend.composio.dev/api/v1/auth-apps/add."
+      "quote": "Composio-managed OAuth not available"
     },
     {
       "id": "e4",
-      "claim": "Streamlined Go-Live flow",
+      "claim": "Composio requires entering the callback URI in DocuSign redirect URIs.",
       "status": "sourced",
       "sourceType": "official",
-      "url": "https://community.docusign.com/developer-tools-175/no-more-20-api-calls-introducing-the-streamlined-integration-go-live-experience-in-apps-keys-25623",
-      "quote": "Going live is now seamless. Simply select your integration type, enter your production account details, and the built-in validation will check"
+      "url": "https://docs.composio.dev/toolkits/docusign",
+      "quote": "Under Additional Settings > Redirect URIs , click + Add URI and enter https://backend.composio.dev/api/v1/auth-apps/add ."
     },
     {
       "id": "e5",
-      "claim": "Instant Go-Live eligibility",
+      "claim": "Development auth uses account-d.docusign.com while production uses account.docusign.com.",
       "status": "sourced",
       "sourceType": "official",
-      "url": "https://community.docusign.com/developer-tools-175/no-more-20-api-calls-introducing-the-streamlined-integration-go-live-experience-in-apps-keys-25623",
-      "quote": "If eligible, your integration can, in most cases, go live instantly."
+      "url": "https://docs.composio.dev/toolkits/docusign",
+      "quote": "Set the authorization URL field ( full ) to match where your app is registered: https://account-d.docusign.com for the developer environment, or https://account.docusign.com (the default) for production."
+    },
+    {
+      "id": "e6",
+      "claim": "Composio default auth config requests signature and impersonation scopes.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/docusign",
+      "quote": "The default auth config requests signature and impersonation ."
     },
     {
       "id": "e7",
-      "claim": "Secret key masking",
+      "claim": "DocuSign identifies applications using Integration Keys.",
       "status": "sourced",
       "sourceType": "official",
-      "url": "https://docs.composio.dev/toolkits/docusign",
-      "quote": "DocuSign masks it once you leave the page."
+      "url": "https://developers.docusign.com/platform/configure-app",
+      "quote": "Each of your integrations that uses the Docusign platform is identified by one or more integration keys."
     },
     {
       "id": "e8",
-      "claim": "Environment URL matching",
+      "claim": "Setting User Application to Yes enables confidential secret key storage.",
       "status": "sourced",
       "sourceType": "official",
-      "url": "https://docs.composio.dev/toolkits/docusign",
-      "quote": "Set the authorization URL field ( full ) to match where your app is registered: https://account-d.docusign.com"
+      "url": "https://developers.docusign.com/platform/configure-app",
+      "quote": "Set User Application to Yes , indicating that your application can securely store a secret key."
+    },
+    {
+      "id": "e9",
+      "claim": "Redirect URIs cannot contain fragment components.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/auth/confidential-authcode-get-token",
+      "quote": "Redirect URIs cannot contain fragment components. If your app needs to use a fragment, record that fragment in the state parameter"
+    },
+    {
+      "id": "e10",
+      "claim": "Launching in production requires promoting integration keys from developer account to paid production account via Go-Live.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/go-live",
+      "quote": "When you are ready to launch your app in production, you must promote your application’s integration key (IK) from your developer account to a production Docusign account."
+    },
+    {
+      "id": "e11",
+      "claim": "Go-Live requires a paid production account.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/go-live",
+      "quote": "You have a paid production account to manage the integration in production."
+    },
+    {
+      "id": "e12",
+      "claim": "Public integrations require joining the DocuSign Partner Program.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/go-live",
+      "quote": "You’ll need to join the Docusign Partner Program to launch a public integration."
+    },
+    {
+      "id": "e13",
+      "claim": "Account-level Identity Verification is required prior to Go-Live submission.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/go-live",
+      "quote": "The Developer Console Go-Live process requires account-level Identity Verification for most accounts prior to submitting an app to be copied to the production environment."
+    },
+    {
+      "id": "e14",
+      "claim": "Manual Go-Live reviews take 24 to 48 hours.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/go-live",
+      "quote": "Manual reviews are typically completed within 24–48 hours."
+    },
+    {
+      "id": "e15",
+      "claim": "Secret keys and redirect URIs are not copied automatically during promotion to production.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/go-live",
+      "quote": "Configuration settings such as secrets and redirect URIs are not copied automatically. After promotion, you must configure these values separately in the production environment."
+    },
+    {
+      "id": "e16",
+      "claim": "Developer sandbox endpoints use account-d.docusign.com and demo.docusign.net.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/docs/esign-rest-api/go-live",
+      "quote": "Developer https://demo.docusign.net/restapi/v2.1/ https://account-d.docusign.com"
+    },
+    {
+      "id": "e17",
+      "claim": "DocuSign authorization codes expire in two minutes.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/auth/confidential-authcode-get-token",
+      "quote": "The authorization code is only viable for two minutes."
+    },
+    {
+      "id": "e18",
+      "claim": "Burst limit is 200 in developer environment and 500 in production.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/resource-limits",
+      "quote": "This value is 200 in the developer environment, or 500 in the production environment."
+    },
+    {
+      "id": "e19",
+      "claim": "Secret keys are permanently masked after creation.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/configure-app",
+      "quote": "After your integration settings are saved, secret keys are masked for security reasons and cannot be revealed again."
+    },
+    {
+      "id": "e20",
+      "claim": "Changes to redirect URIs take up to five minutes to propagate.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/configure-app",
+      "quote": "Changes or additions to your redirect URIs can take up to five minutes to fully propagate across the Docusign platform."
+    },
+    {
+      "id": "e21",
+      "claim": "Polling envelope status more than once per 15 minutes violates rate limits and can fail Go-Live review.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/platform/resource-limits",
+      "quote": "Apps are limited to one GET status request per unique envelope per 15 minutes. If you exceed this limit, the request will not fail, but it will be flagged as a violation of rate limits, which can cause your app to fail Go-Live review."
+    },
+    {
+      "id": "e22",
+      "claim": "Composio standard toolkit redirect URI is https://backend.composio.dev/api/v3/toolkits/auth/callback.",
+      "status": "inferred",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev",
+      "quote": ""
     }
   ],
   "meta": {
     "method": "agent",
-    "generatedAt": "2026-12-04T17:40:37.173Z",
-    "model": "gemini-3.5-flash-lite, gemini-3.1-flash-lite",
-    "durationMs": 138016
+    "generatedAt": "2026-12-06T07:22:15.274Z",
+    "model": "gemini-3.8-flash, gemini-3.6-flash",
+    "durationMs": 163207
   },
   "checks": [
     {
       "evidenceId": "e1",
-      "result": "not-found",
+      "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:40:34.410Z"
+      "checkedAt": "2026-12-06T07:22:10.175Z"
+    },
+    {
+      "evidenceId": "e2",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:10.177Z"
     },
     {
       "evidenceId": "e3",
-      "result": "partial",
+      "result": "not-found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:40:34.411Z"
+      "checkedAt": "2026-12-06T07:22:10.177Z"
     },
     {
       "evidenceId": "e4",
       "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:40:34.412Z"
+      "checkedAt": "2026-12-06T07:22:10.178Z"
     },
     {
       "evidenceId": "e5",
       "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:40:34.414Z"
+      "checkedAt": "2026-12-06T07:22:10.179Z"
+    },
+    {
+      "evidenceId": "e6",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:10.179Z"
     },
     {
       "evidenceId": "e7",
       "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:40:34.415Z"
+      "checkedAt": "2026-12-06T07:22:11.510Z"
     },
     {
       "evidenceId": "e8",
       "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:40:34.415Z"
+      "checkedAt": "2026-12-06T07:22:11.695Z"
+    },
+    {
+      "evidenceId": "e9",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:12.388Z"
+    },
+    {
+      "evidenceId": "e10",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:12.645Z"
+    },
+    {
+      "evidenceId": "e11",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:12.943Z"
+    },
+    {
+      "evidenceId": "e12",
+      "result": "not-found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:13.185Z"
+    },
+    {
+      "evidenceId": "e13",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:13.487Z"
+    },
+    {
+      "evidenceId": "e14",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:13.703Z"
+    },
+    {
+      "evidenceId": "e15",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:13.778Z"
+    },
+    {
+      "evidenceId": "e16",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:13.846Z"
+    },
+    {
+      "evidenceId": "e17",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:13.910Z"
+    },
+    {
+      "evidenceId": "e18",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:13.914Z"
+    },
+    {
+      "evidenceId": "e19",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:14.155Z"
+    },
+    {
+      "evidenceId": "e20",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:14.381Z"
+    },
+    {
+      "evidenceId": "e21",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:22:14.498Z"
     }
   ],
   "probe": {
-    "url": "https://developers.docusign.com/",
+    "url": "https://devconsole.docusign.com/apps",
     "httpStatus": 200,
-    "finalUrl": "https://developers.docusign.com/",
-    "requiresLogin": true,
-    "note": "Reached the portal (HTTP 200) and hit a sign-in wall. An agent can't go further without your account — this is where you take over.",
-    "checkedAt": "2026-12-04T17:40:34.415Z"
+    "finalUrl": "https://devconsole.docusign.com/apps",
+    "requiresLogin": false,
+    "note": "Portal page loaded (HTTP 200) without a login wall.",
+    "checkedAt": "2026-12-06T07:22:10.179Z"
   }
 }

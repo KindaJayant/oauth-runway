@@ -15,10 +15,10 @@ export const slack: Guide = {
     note: "Composio offers managed Slack apps. Your own app gives you your name and icon in Slack, but read the rate-limit section first: a non-Marketplace app that reads message history is heavily throttled on new installs.",
   },
   verdict: {
-    difficulty: "light-review",
+    difficulty: "formal-review",
     headline: "Creating an app and installing it in your own workspace takes minutes, and you can distribute to other workspaces without review. But since May 2025, unlisted commercial apps can read only 15 messages per minute, so real history-reading agents need Marketplace approval (up to ~12 weeks).",
     firstConnection: d("15–30 min", 0.25, 0.5),
-    publicLaunch: d("Same day (unlisted) – 12 weeks (Marketplace)", 1, 2016),
+    publicLaunch: d("2–12 weeks (Marketplace review)", 336, 2016),
   },
   tracks: [
     {

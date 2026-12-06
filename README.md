@@ -83,15 +83,23 @@ npm run dev                  # http://localhost:3000
 
 Results are in [`eval/RESULTS.md`](eval/RESULTS.md), and the raw agent outputs are in `eval/runs/`.
 
-**First run** (3 apps, on the lite fallback models left after a day of testing used up the main model's free quota): **78% agreement** with ground truth, 80% of key facts, 67% of quotes found.
+**Results** ([`eval/RESULTS.md`](eval/RESULTS.md)), 6 apps on the main models:
 
-- **GitHub and Spotify:** fully right on difficulty, managed app and timing, and both found the recent rule changes.
-- **DocuSign: wrong.** It called DocuSign self-serve and missed both the go-live review and the paid-account requirement.
-- **Quotes:** one Spotify "quote" was made up, and the checker flagged it.
+| | Lite fallback models (3 apps, Dec 4) | Main models (6 apps, Dec 6) |
+|---|---|---|
+| Agreement with ground truth | 78% | **94%** (89% before one ground-truth fix, see below) |
+| Recently changed key facts found | 80% | **91%** |
+| Quotes found on the live page | 67% | **89%** (95/107) |
 
-**Takeaways:**
-- Small models skip the hard parts, and quote fidelity is the first thing to degrade. That's why the checker exists.
-- Next step: re-run on the main model once quota resets, and compare against these numbers.
+What the eval taught me:
+- **Model size matters most on the hard parts.**
+  - On lite models DocuSign came out "self-serve" and missed the go-live review and the paid account.
+  - On the main models it got all of it right: light review, 24–48 hours, paid go-live.
+- **Quote fidelity is the first thing to degrade.** Weaker models paraphrase inside quotes or make them up, and the checker catches it. That's why it exists.
+- **It caught my own mistake.**
+  - The agent rated Slack formal-review, reasoning that an AI agent reading history hits the 1 request/minute cap on unlisted apps.
+  - My curated guide said light-review, even though its own headline said the same thing about Marketplace.
+  - I fixed the ground truth and disclosed it in the results.
 
 ## Evidence summary (curated library)
 

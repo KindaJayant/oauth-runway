@@ -2,34 +2,34 @@
   "app": {
     "name": "Spotify",
     "slug": "spotify",
-    "website": "https://developer.spotify.com",
+    "website": "https://spotify.com",
     "category": "Music & Audio",
     "devPortalUrl": "https://developer.spotify.com/dashboard",
     "docsUrl": "https://developer.spotify.com/documentation/web-api/concepts/authorization"
   },
   "composio": {
     "managedApp": "no",
-    "note": "Composio-managed OAuth is not available for Spotify; developers must use a customer-owned OAuth app."
+    "note": "Composio-managed OAuth not available. You must create your own Spotify app and configure credentials in Composio."
   },
   "verdict": {
     "difficulty": "gated",
-    "headline": "Spotify requires an organization entity and 250k+ MAUs to lift development user caps via Extended Quota Mode.",
+    "headline": "Spotify requires an organization entity, a launched service, and 250k MAUs to remove the 5-user development mode cap.",
     "firstConnection": {
       "label": "15–30 min",
       "minHours": 0.25,
       "maxHours": 0.5
     },
     "publicLaunch": {
-      "label": "Up to 6 weeks review (gated to organizations with 250k+ MAUs)",
-      "minHours": 672,
-      "maxHours": 1008
+      "label": "Gated by 250k MAU requirement",
+      "minHours": 10040,
+      "maxHours": 10040
     }
   },
   "tracks": [
     {
       "id": "development",
-      "label": "Internal testing / Development mode",
-      "when": "Building, testing, or serving up to 5 explicit allowlisted users.",
+      "label": "Development Mode (Internal / Beta testing)",
+      "when": "Building, testing, or serving up to 5 designated users.",
       "handsOn": {
         "label": "15–30 min",
         "minHours": 0.25,
@@ -41,18 +41,18 @@
         "maxHours": 0
       },
       "review": "None",
-      "limits": "Capped at 5 users maximum, must be explicitly allowlisted in dashboard, app owner requires Spotify Premium, and subject to strict development quota buckets.",
+      "limits": "Capped at 5 authenticated users, app owner must have an active Spotify Premium subscription, and users must be explicitly added to the dashboard allowlist or face 403 errors.",
       "evidenceIds": [
-        "e3",
-        "e4",
         "e5",
-        "e6"
+        "e7",
+        "e11",
+        "e13"
       ]
     },
     {
-      "id": "production",
-      "label": "Extended Quota Mode (Production Launch)",
-      "when": "Serving a wider public audience beyond the 5-user development limit.",
+      "id": "extended-quota",
+      "label": "Extended Quota Mode (Public Production)",
+      "when": "Scaling to unlimited users and removing the development mode restrictions.",
       "handsOn": {
         "label": "2–4 hours",
         "minHours": 2,
@@ -60,67 +60,70 @@
       },
       "wait": {
         "label": "Up to 6 weeks",
-        "minHours": 672,
+        "minHours": 168,
         "maxHours": 1008
       },
-      "review": "Formal human review (requires established organization and minimum 250k MAUs)",
-      "limits": "Must meet strict organizational criteria; restricted to legally registered entities only since May 15, 2025.",
+      "review": "Formal human review (requires registered organization, launched service, and 250k MAUs)",
+      "limits": "Requires meeting strict business and scale thresholds.",
       "evidenceIds": [
         "e4",
-        "e7",
+        "e5",
         "e8"
       ]
     }
   ],
   "steps": [
     {
-      "title": "Create an App in the Spotify Dashboard",
-      "detail": "Go to the Spotify Developer Dashboard (developer.spotify.com/dashboard), click 'Create an App', enter your App Name and App Description, check the Developer Terms of Service, and click CREATE.",
+      "title": "Ensure Premium Subscription",
+      "detail": "Verify the app owner account has an active Spotify Premium subscription; otherwise, the app will fail to function in development mode.",
       "owner": "you",
       "trackIds": [],
       "evidenceIds": [
-        "e3"
+        "e11"
+      ]
+    },
+    {
+      "title": "Create App in Dashboard",
+      "detail": "Go to https://developer.spotify.com/dashboard, click 'Create an app', and enter your App Name and App Description.",
+      "owner": "agent",
+      "trackIds": [],
+      "evidenceIds": [
+        "e1",
+        "e2"
       ]
     },
     {
       "title": "Configure Redirect URIs",
-      "detail": "In your app settings, add your redirect URI. Ensure you use HTTPS or an explicit loopback IP literal (e.g. http://127.0.0.1:PORT). Note that plain 'localhost' is strictly forbidden.",
+      "detail": "Set your redirect URI. Use HTTPS (or a loopback IP literal for local testing, noting that 'localhost' as a literal string is disallowed). Ensure it matches your Composio config exactly.",
       "owner": "agent",
       "trackIds": [],
       "evidenceIds": [
         "e3",
-        "e9"
+        "e14"
       ]
     },
     {
-      "title": "Add Test Users (Development Mode)",
-      "detail": "In your Spotify Developer Dashboard app settings, explicitly add up to 5 user accounts to your app's allowlist. Ensure the app owner has an active Spotify Premium account.",
+      "title": "Add Users to Allowlist",
+      "detail": "In development mode, manually add up to 5 user accounts to your Spotify app dashboard allowlist to avoid 403 errors on API requests.",
       "owner": "you",
       "trackIds": [
         "development"
       ],
       "evidenceIds": [
-        "e5",
-        "e6"
+        "e10",
+        "e13"
       ]
     },
     {
-      "title": "Configure Composio Auth",
-      "detail": "Set the redirect URI in your Spotify app configuration to https://backend.composio.dev/api/v3/toolkits/auth/callback (alternatively, https://backend.composio.dev/api/v1/auth-apps/add is supported as long as it matches your Composio configuration exactly). Paste your Client ID and Client Secret into your custom auth config in Composio.",
-      "owner": "agent",
-      "trackIds": [],
-      "evidenceIds": []
-    },
-    {
-      "title": "Apply for Extended Quota Mode",
-      "detail": "Once your service is launched and meets the minimum 250k MAUs criteria as a registered organization, submit an application for Extended Quota Mode inside the developer portal.",
+      "title": "Apply for Extended Quota",
+      "detail": "Submit your organization credentials, proof of launched service, and metrics proving at least 250k MAUs for formal review.",
       "owner": "you",
       "trackIds": [
-        "production"
+        "extended-quota"
       ],
       "evidenceIds": [
         "e4",
-        "e7",
+        "e5",
         "e8"
       ]
     }
@@ -128,243 +131,235 @@
   "requirements": [
     {
       "item": "Spotify Premium Account",
-      "detail": "The app owner must have a Spotify Premium account for apps to function in development mode.",
+      "detail": "The app owner must maintain an active Spotify Premium subscription for development mode apps to operate.",
       "trackIds": [
         "development"
       ],
       "evidenceIds": [
-        "e6"
+        "e11"
       ]
     },
     {
       "item": "Established Business Entity",
-      "detail": "As of May 15, 2025, Spotify only accepts Extended Quota applications from legally registered organizations, not individuals.",
+      "detail": "Must be a legally registered business or organization (individuals are no longer accepted as of May 15, 2025).",
       "trackIds": [
-        "production"
+        "extended-quota"
       ],
       "evidenceIds": [
-        "e7",
-        "e10"
+        "e4",
+        "e5"
       ]
     },
     {
-      "item": "Minimum MAU Threshold",
-      "detail": "Maintaining a minimum of active users (at least 250k MAUs) to qualify for production quota mode.",
+      "item": "Active MAU Threshold",
+      "detail": "Must maintain a minimum of 250,000 active users (MAUs).",
       "trackIds": [
-        "production"
+        "extended-quota"
       ],
       "evidenceIds": [
-        "e7",
-        "e10"
+        "e5"
       ]
     }
   ],
   "blockers": [
     {
-      "issue": "Using localhost in redirect URI",
-      "signal": "Redirect URI validation error or mismatch during authentication flow",
-      "fix": "Replace 'localhost' with an explicit loopback IP literal like http://127.0.0.1:PORT or use HTTPS.",
+      "issue": "403 Forbidden on API requests",
+      "signal": "Users can log into the app via OAuth, but subsequent API calls return a 403 status code error.",
+      "fix": "Add the user's Spotify account to the app's dashboard allowlist while in development mode, or apply for extended quota.",
+      "evidenceIds": [
+        "e13"
+      ]
+    },
+    {
+      "issue": "Redirect URI mismatch error",
+      "signal": "OAuth authentication fails immediately on redirect back to your app.",
+      "fix": "Ensure the redirect URI configured in the Spotify dashboard matches the URI provided in your app and Composio config down to the exact character. Avoid literal 'localhost'; use 127.0.0.1 instead.",
       "evidenceIds": [
         "e3",
-        "e9",
-        "e11"
-      ]
-    },
-    {
-      "issue": "Exceeding Development Mode user limits or 403 errors on login",
-      "signal": "403 Forbidden error or QUOTA_EXCEEDED (429) responses",
-      "fix": "Ensure test users are explicitly added to the allowlist in your Spotify Developer Dashboard.",
-      "evidenceIds": [
-        "e5",
-        "e6",
-        "e11"
-      ]
-    },
-    {
-      "issue": "Individual developer applying for production quota",
-      "signal": "Application rejection citing organizational requirement updates from May 15, 2025",
-      "fix": "You must apply through a registered business entity or organization meeting the criteria.",
-      "evidenceIds": [
-        "e7",
-        "e10",
-        "e11"
+        "e14"
       ]
     }
   ],
   "composioSetup": {
-    "redirectNote": "Set redirect URI to https://backend.composio.dev/api/v3/toolkits/auth/callback (or https://backend.composio.dev/api/v1/auth-apps/add). Make sure the URL configured in the Spotify Developer Dashboard matches the Composio auth config precisely to prevent redirect_uri_mismatch errors.",
-    "credentials": "Paste your Spotify Client ID and Client Secret into the custom auth configuration in Composio."
+    "redirectNote": "Use https://backend.composio.dev/api/v3/toolkits/auth/callback (or https://backend.composio.dev/api/v1/auth-apps/add). Both are supported, but the URI registered in the Spotify dashboard must match the one sent by Composio precisely.",
+    "credentials": "Copy the Client ID and Client Secret from your Spotify app dashboard and input them into your custom auth config in Composio alongside your chosen scopes."
   },
   "agentDrafts": [
     {
-      "title": "Extended Quota Mode Application Justification",
-      "body": "App Name: [YOUR APP NAME]\nCompany Name: [YOUR REGISTERED BUSINESS NAME]\nWebsite: [YOUR WEBSITE URL]\nMonthly Active Users (MAUs): [INSERT >= 250k MAU COUNT]\nUse Case Description: [YOUR APP DESCRIPTION AND HOW IT UTILIZES SPOTIFY WEB API TO SERVE A WIDER AUDIENCE]"
+      "title": "Extended Quota Application Description",
+      "body": "App Name: [YOUR APP NAME]\nOrganization: [YOUR REGISTERED BUSINESS NAME]\nLaunched Service URL: [YOUR WEBSITE]\nMonthly Active Users (MAUs): [ENTER >= 250k]\nDescription: [YOUR APP NAME] is an AI-powered assistant integration that helps users manage playlists and interact with their music library seamlessly via authorized Spotify Web API scopes."
     }
   ],
   "ongoing": [
-    "Maintain compliance with Spotify Developer Terms and Policy.",
-    "Ensure infrastructure scales to support the required active user volume."
+    "Maintain active Spotify Premium subscription on the app owner account.",
+    "Ensure compliance with Spotify Terms of Service and branding guidelines."
   ],
   "uncertainties": [
-    "Exact token expiration and refresh token lifespan figures were not verified in the retrieved documentation.",
-    "Potential future adjustments to the 250k MAU threshold by Spotify."
+    "Precise token expiration durations in seconds for access and refresh tokens.",
+    "Exact rate limit numbers (requests per second/minute) for development versus extended quota modes post-2026."
   ],
   "evidence": [
     {
       "id": "e1",
-      "claim": "Provider is Spotify",
+      "claim": "Developer portal URL is https://developer.spotify.com/dashboard",
       "status": "sourced",
       "sourceType": "official",
-      "url": "https://developer.spotify.com",
-      "quote": "Spotify"
+      "url": "https://developer.spotify.com/documentation/web-api/tutorials/getting-started",
+      "quote": "To create an app, go to your Dashboard, click on the Create an app button and enter the follow"
     },
     {
       "id": "e2",
-      "claim": "Composio-managed OAuth not available",
-      "status": "sourced",
-      "sourceType": "official",
-      "url": "https://docs.composio.dev/toolkits/spotify",
-      "quote": "Composio-managed OAuth not available"
-    },
-    {
-      "id": "e3",
-      "claim": "To create an app, go to your Dashboard and click on the Create an App button",
+      "claim": "Required fields include App Name and App Description",
       "status": "sourced",
       "sourceType": "official",
       "url": "https://developer.spotify.com/documentation/web-api/concepts/apps",
-      "quote": "To create an app, go to your Dashboard and click on the Create an App button to open the following dialog box"
+      "quote": "Enter an App Name and App Description of your choice (they will be displayed to the user on the grant screen),"
+    },
+    {
+      "id": "e3",
+      "claim": "Redirect URI must exactly match and loopback permits HTTP, but localhost literal is not allowed",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/redirect_uri",
+      "quote": "The definition of the redirect URI must exactly match the redirect URI you provide when you create your app."
     },
     {
       "id": "e4",
-      "claim": "Newly-created apps begin in development mode",
-      "status": "sourced",
-      "sourceType": "official",
-      "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
-      "quote": "Newly-created apps begin in development mode."
-    },
-    {
-      "id": "e5",
-      "claim": "Up to 5 authenticated Spotify users can use an app that is in development mode",
-      "status": "sourced",
-      "sourceType": "official",
-      "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
-      "quote": "Up to 5 authenticated Spotify users can use an app that is in development mode"
-    },
-    {
-      "id": "e6",
-      "claim": "The app owner must have a Spotify Premium account for apps in development mode to function",
-      "status": "sourced",
-      "sourceType": "official",
-      "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
-      "quote": "Note: The app owner must have a Spotify Premium account for apps in development mode to function."
-    },
-    {
-      "id": "e7",
-      "claim": "Spotify only accepts applications from organizations (not individuals) as of May 15, 2025",
+      "claim": "Spotify only accepts applications from organizations (not individuals) as of May 15th 2025",
       "status": "sourced",
       "sourceType": "official",
       "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
       "quote": "Please note that as of May 15th 2025, Spotify only accepts applications from organizations (not individuals)."
     },
     {
+      "id": "e5",
+      "claim": "Extended quota requirements include established business entity, launched service, and at least 250k MAUs",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
+      "quote": "Established Business Entity (legally registered business or organisation)\n- Operating an active, and Launched Service\n- Maintaining a minimum of active users (at least 250k MAUs)"
+    },
+    {
+      "id": "e7",
+      "claim": "Development mode supports up to 5 authenticated Spotify users",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
+      "quote": "Up to 5 authenticated Spotify users can use an app that is in development mode"
+    },
+    {
       "id": "e8",
-      "claim": "This review process can take up to six weeks",
+      "claim": "Review process can take up to six weeks",
       "status": "sourced",
       "sourceType": "official",
       "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
       "quote": "This review process can take up to six weeks."
     },
     {
-      "id": "e9",
+      "id": "e10",
+      "claim": "Allowlist applies in development mode",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
+      "quote": "the allowlist in development mode no longer applies"
+    },
+    {
+      "id": "e11",
+      "claim": "App owner must have an active Spotify Premium account for dev mode apps to function",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide",
+      "quote": "All Development Mode apps require the app owner to have an active Spotify Premium subscription. If the owner's Premium subscription lapses, the app will stop working."
+    },
+    {
+      "id": "e13",
+      "claim": "Users can log into a dev mode app without being allowlisted, but API requests receive a 403 status code",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
+      "quote": "Users may be able to log into a development mode app without having been allowlisted by the developer. However, API requests with an access token associated to that user and app will receive a 403 status code error."
+    },
+    {
+      "id": "e14",
       "claim": "localhost is not allowed as redirect URI",
       "status": "sourced",
       "sourceType": "official",
       "url": "https://developer.spotify.com/documentation/web-api/concepts/redirect_uri",
       "quote": "localhost is not allowed as redirect URI."
-    },
-    {
-      "id": "e10",
-      "claim": "Established Business Entity requirement for quota mode",
-      "status": "sourced",
-      "sourceType": "official",
-      "url": "https://developer.spotify.com/documentation/web-api/concepts/quota-modes",
-      "quote": "- Established Business Entity (legally registered business or organisation)"
-    },
-    {
-      "id": "e11",
-      "claim": "Common pitfalls include localhost usage and failing to add test users",
-      "status": "inferred",
-      "sourceType": "none",
-      "url": "",
-      "quote": ""
     }
   ],
   "meta": {
     "method": "agent",
-    "generatedAt": "2026-12-04T17:22:53.392Z",
-    "model": "gemini-3.5-flash-lite",
-    "durationMs": 174940
+    "generatedAt": "2026-12-06T07:24:47.525Z",
+    "model": "gemini-3.6-flash, gemini-3.5-flash-lite",
+    "durationMs": 30526
   },
   "checks": [
     {
       "evidenceId": "e1",
-      "result": "found",
+      "result": "partial",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:22:52.910Z"
+      "checkedAt": "2026-12-06T07:24:45.315Z"
     },
     {
       "evidenceId": "e2",
-      "result": "not-found",
+      "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:22:52.912Z"
+      "checkedAt": "2026-12-06T07:24:45.317Z"
     },
     {
       "evidenceId": "e3",
       "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:22:52.914Z"
+      "checkedAt": "2026-12-06T07:24:45.324Z"
     },
     {
       "evidenceId": "e4",
-      "result": "partial",
+      "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:22:52.915Z"
+      "checkedAt": "2026-12-06T07:24:45.324Z"
     },
     {
       "evidenceId": "e5",
-      "result": "found",
+      "result": "partial",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:22:52.916Z"
-    },
-    {
-      "evidenceId": "e6",
-      "result": "found",
-      "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:22:52.917Z"
+      "checkedAt": "2026-12-06T07:24:45.325Z"
     },
     {
       "evidenceId": "e7",
       "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:22:53.122Z"
+      "checkedAt": "2026-12-06T07:24:45.325Z"
     },
     {
       "evidenceId": "e8",
       "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:22:53.146Z"
-    },
-    {
-      "evidenceId": "e9",
-      "result": "found",
-      "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:22:53.157Z"
+      "checkedAt": "2026-12-06T07:24:46.977Z"
     },
     {
       "evidenceId": "e10",
-      "result": "partial",
+      "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:22:53.168Z"
+      "checkedAt": "2026-12-06T07:24:47.113Z"
+    },
+    {
+      "evidenceId": "e11",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:47.119Z"
+    },
+    {
+      "evidenceId": "e13",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:47.125Z"
+    },
+    {
+      "evidenceId": "e14",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:47.232Z"
     }
   ],
   "probe": {
@@ -373,6 +368,6 @@
     "finalUrl": "https://developer.spotify.com/dashboard",
     "requiresLogin": false,
     "note": "Portal page loaded (HTTP 200) without a login wall.",
-    "checkedAt": "2026-12-04T17:22:52.917Z"
+    "checkedAt": "2026-12-06T07:24:45.326Z"
   }
 }

@@ -1,0 +1,481 @@
+{
+  "app": {
+    "name": "Shopify",
+    "slug": "shopify",
+    "website": "https://shopify.com",
+    "category": "E-commerce",
+    "devPortalUrl": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+    "docsUrl": "https://shopify.dev/docs/apps/build/authentication-authorization/authenticate-standalone-apps"
+  },
+  "composio": {
+    "managedApp": "no",
+    "note": "Composio does not offer a managed OAuth app for Shopify. You must register your own OAuth app in the Shopify Dev Dashboard and configure custom credentials in Composio."
+  },
+  "verdict": {
+    "difficulty": "formal-review",
+    "headline": "Testing on development stores works immediately without review, but distributing a public app on the Shopify App Store requires formal app review and protected customer data approval.",
+    "firstConnection": {
+      "label": "15–30 min",
+      "minHours": 0.25,
+      "maxHours": 0.5
+    },
+    "publicLaunch": {
+      "label": "1–2 weeks",
+      "minHours": 24,
+      "maxHours": 336
+    }
+  },
+  "tracks": [
+    {
+      "id": "dev-internal",
+      "label": "Development store / Custom testing app",
+      "when": "You are testing the integration on a Shopify development store or building a custom app.",
+      "handsOn": {
+        "label": "15–30 min",
+        "minHours": 0.25,
+        "maxHours": 0.5
+      },
+      "wait": {
+        "label": "Instant",
+        "minHours": 0,
+        "maxHours": 0
+      },
+      "review": "None",
+      "limits": "App can only be installed on development stores or internal merchant stores created via Dev Dashboard.",
+      "evidenceIds": [
+        "e1",
+        "e8",
+        "e13"
+      ]
+    },
+    {
+      "id": "public-app-store",
+      "label": "Public App Store listing & Protected Customer Data",
+      "when": "You plan to list your app publicly on the Shopify App Store or request access to protected customer data across live merchant stores.",
+      "handsOn": {
+        "label": "2–8 hours",
+        "minHours": 2,
+        "maxHours": 8
+      },
+      "wait": {
+        "label": "1–2 weeks",
+        "minHours": 24,
+        "maxHours": 336
+      },
+      "review": "Shopify App Store Review & Protected Customer Data Access Review",
+      "limits": "Requires mandatory compliance webhooks, emergency contacts, and 10+ paid installs on existing apps if submitting additional apps.",
+      "evidenceIds": [
+        "e8",
+        "e9",
+        "e10",
+        "e11"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Log in to Shopify Dev Dashboard",
+      "detail": "Go to the Shopify Dev Dashboard, log in with your developer account, and select 'Apps' from the left navigation panel.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e1",
+        "e6"
+      ]
+    },
+    {
+      "title": "Create a new app registration",
+      "detail": "Click 'Create app' in the top right corner. Enter your app name. Do not include trademarked terms such as 'Shopify' or 'Example' in your app name or domain.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e6",
+        "e9"
+      ]
+    },
+    {
+      "title": "Set App URL and Allowed Redirection URLs",
+      "detail": "In your app version settings, configure your App URL. Under Allowed redirection URL(s), add https://backend.composio.dev/api/v3/toolkits/auth/callback (or https://backend.composio.dev/api/v1/auth-apps/add).",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e4"
+      ]
+    },
+    {
+      "title": "Define scopes and create app snapshot",
+      "detail": "Select the required OAuth access scopes (e.g., write_products). Remember that write_* scopes implicitly grant the corresponding read_* scope.",
+      "owner": "agent",
+      "trackIds": [],
+      "evidenceIds": [
+        "e7"
+      ]
+    },
+    {
+      "title": "Configure custom OAuth app in Composio",
+      "detail": "Copy the Client ID and Client Secret from the Dev Dashboard. In Composio, set up a custom auth configuration for Shopify using these credentials and matching scopes.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e3",
+        "e4"
+      ]
+    },
+    {
+      "title": "Submit for App Store Review & Protected Data Access (Public Apps)",
+      "detail": "If launching publicly, submit protected customer data access forms, subscribe to mandatory compliance webhooks, provide an emergency email/phone, and submit for Shopify App Store review.",
+      "owner": "you",
+      "trackIds": [
+        "public-app-store"
+      ],
+      "evidenceIds": [
+        "e8",
+        "e10"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "item": "Shopify Developer Account",
+      "detail": "Required to access the Dev Dashboard and create OAuth apps.",
+      "trackIds": [],
+      "evidenceIds": [
+        "e1"
+      ]
+    },
+    {
+      "item": "Permanent Store Subdomain",
+      "detail": "When authorizing a store via Composio, users must provide their permanent store subdomain (e.g., my-store.myshopify.com), not a custom domain.",
+      "trackIds": [],
+      "evidenceIds": [
+        "e5"
+      ]
+    },
+    {
+      "item": "Emergency Contact Details",
+      "detail": "An emergency email and phone number are mandatory for public App Store submission in case of critical incidents.",
+      "trackIds": [
+        "public-app-store"
+      ],
+      "evidenceIds": [
+        "e9"
+      ]
+    },
+    {
+      "item": "Mandatory Privacy Webhooks",
+      "detail": "Public apps listed on the Shopify App Store must subscribe to mandatory compliance webhooks.",
+      "trackIds": [
+        "public-app-store"
+      ],
+      "evidenceIds": [
+        "e10"
+      ]
+    },
+    {
+      "item": "10+ Paid Installs for Additional Apps",
+      "detail": "Organizations submitting additional published apps must have at least 10 paid installs on each existing published app.",
+      "trackIds": [
+        "public-app-store"
+      ],
+      "evidenceIds": [
+        "e11"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Domain Validation Intercept Vulnerability",
+      "signal": "Authorization code is leaked to attacker subdomains because the shop domain check is unanchored.",
+      "fix": "Ensure your domain validation regex for myshopify.com ends with a trailing '$' anchor.",
+      "evidenceIds": [
+        "e14"
+      ]
+    },
+    {
+      "issue": "GraphQL Query Returns Null for Protected Customer Fields",
+      "signal": "GraphQL queries return HTTP 200 OK with null data and the error 'This app is not approved to access the Customer object'.",
+      "fix": "Request access to protected customer data in the Dev Dashboard and complete review requirements.",
+      "evidenceIds": [
+        "e15"
+      ]
+    },
+    {
+      "issue": "Redirect URI Mismatch",
+      "signal": "OAuth authorization request fails with redirect URI mismatch error.",
+      "fix": "Ensure the callback URL entered in Composio matches exactly the Allowed redirection URL in Shopify Dev Dashboard.",
+      "evidenceIds": [
+        "e4"
+      ]
+    },
+    {
+      "issue": "App Rejection for Trademark Usage",
+      "signal": "App Store submission rejected by Shopify review team.",
+      "fix": "Remove trademarked terms like 'Shopify' or 'Example' from app names, app URLs, and domains.",
+      "evidenceIds": [
+        "e9"
+      ]
+    }
+  ],
+  "composioSetup": {
+    "redirectNote": "Use https://backend.composio.dev/api/v3/toolkits/auth/callback (or https://backend.composio.dev/api/v1/auth-apps/add) as the Allowed Redirection URL in Shopify Dev Dashboard and as oauth_redirect_uri in Composio.",
+    "credentials": "Client ID, Client Secret, scopes, and the merchant permanent subdomain (*.myshopify.com)."
+  },
+  "agentDrafts": [
+    {
+      "title": "Protected Customer Data Access Justification",
+      "body": "Our app [YOUR APP NAME] requires access to protected customer data to sync order history and fulfill customer management workflows. We process customer details solely to deliver core application functionality and ensure compliance with Shopify data protection guidelines."
+    }
+  ],
+  "ongoing": [
+    "Manage 90-day offline refresh token rotation for apps subject to expiring offline access token rules.",
+    "Re-authorize existing store installations whenever access scopes are updated in a new app version snapshot.",
+    "Maintain active endpoint handlers for mandatory privacy compliance webhooks."
+  ],
+  "uncertainties": [
+    "Exact numerical cap on the allowed redirect URIs in Shopify Dev Dashboard version settings.",
+    "Strict HTTP vs HTTPS rules for localhost loopback redirect URIs during local testing.",
+    "Exact SLA or review duration turnaround time published by Shopify for App Store submission."
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "claim": "Dev Dashboard is the primary location for app creation.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+      "quote": "The Dev Dashboard provides a simplified interface for creating apps and integrating them with the Shopify admin."
+    },
+    {
+      "id": "e2",
+      "claim": "Standalone apps run outside the Shopify admin using standard authorization code flow.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/authenticate-standalone-apps",
+      "quote": "Standalone and API-only apps run outside the Shopify admin, unlike embedded apps."
+    },
+    {
+      "id": "e3",
+      "claim": "Composio managed OAuth is not available for Shopify.",
+      "status": "sourced",
+      "sourceType": "third-party",
+      "url": "https://docs.composio.dev/toolkits/shopify",
+      "quote": "Authentication Details Composio-managed OAuth not available"
+    },
+    {
+      "id": "e4",
+      "claim": "Redirect URI must be configured explicitly in Dev Dashboard and match Composio.",
+      "status": "sourced",
+      "sourceType": "third-party",
+      "url": "https://docs.composio.dev/toolkits/shopify",
+      "quote": "Set the redirect URL to https://backend.composio.dev/api/v1/auth-apps/add ."
+    },
+    {
+      "id": "e5",
+      "claim": "Connecting Shopify requires the permanent myshopify.com subdomain.",
+      "status": "sourced",
+      "sourceType": "third-party",
+      "url": "https://docs.composio.dev/toolkits/shopify",
+      "quote": "Click Connect Account and enter the store subdomain: the permanent myshopify.com name, not a custom domain."
+    },
+    {
+      "id": "e6",
+      "claim": "Apps are created via Apps section in Dev Dashboard.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+      "quote": "From the Dev Dashboard, be sure you're on Apps in the left-panel navigation and select Create app in the top, right corner of the screen."
+    },
+    {
+      "id": "e7",
+      "claim": "Write scopes implicitly include matching read scopes.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/authenticate-standalone-apps",
+      "quote": "A write_* scope includes its matching read_* scope, so when you check the granted scope list, look for the write scope you requested rather than a separate read scope."
+    },
+    {
+      "id": "e8",
+      "claim": "Protected customer data can be accessed on development stores without submitting for public review.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/launch/protected-customer-data",
+      "quote": "If your app is for testing or installed only on a development store, you can access customer data in development after Step 6. You don't need to submit for review."
+    },
+    {
+      "id": "e9",
+      "claim": "App names and domains must not contain trademarked terms like Shopify or Example.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/launch/app-store-review/submit-app-for-review",
+      "quote": "When you set up domains for your application, make sure you don't include the words \"Shopify\" or \"Example\"."
+    },
+    {
+      "id": "e10",
+      "claim": "Public App Store apps must subscribe to compliance webhooks.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/launch/app-store-review/submit-app-for-review",
+      "quote": "Apps that are distributed through the Shopify App Store must subscribe to compliance webhooks ."
+    },
+    {
+      "id": "e11",
+      "claim": "Submitting additional apps requires existing apps to have 10+ paid installs.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/launch/app-store-review/submit-app-for-review",
+      "quote": "Each published app has 10 or more paid installs"
+    },
+    {
+      "id": "e12",
+      "claim": "Offline refresh tokens expire after 90 days.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/authenticate-standalone-apps",
+      "quote": "refresh_token_expires_in Seconds until the refresh token expires (90 days)."
+    },
+    {
+      "id": "e13",
+      "claim": "Custom apps must be created via Dev Dashboard rather than Shopify admin.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+      "quote": "The Dev Dashboard is also where you create new custom apps, because you can no longer create them in the Shopify admin."
+    },
+    {
+      "id": "e14",
+      "claim": "Validating shop parameter without trailing $ anchor causes domain intercept vulnerability.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/build/authentication-authorization/authenticate-standalone-apps",
+      "quote": "Without the trailing $ , a value such as exampleshop.myshopify.com.attacker.example passes the check, and your app sends the authorization code to a host you don't control."
+    },
+    {
+      "id": "e15",
+      "claim": "Querying unapproved protected data returns GraphQL 200 OK with null fields.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/launch/protected-customer-data",
+      "quote": "GraphQL Admin API queries for protected data return null until you complete these steps, with an error such as This app is not approved to access the Customer object."
+    },
+    {
+      "id": "e16",
+      "claim": "Updating scopes in a version snapshot does not automatically update installed stores.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+      "quote": "When you update scopes in a new version of your app, updates aren't applied automatically to the stores your app is installed on."
+    }
+  ],
+  "meta": {
+    "method": "agent",
+    "generatedAt": "2026-12-06T07:24:16.999Z",
+    "model": "gemini-3.6-flash, gemini-3.5-flash",
+    "durationMs": 121723
+  },
+  "checks": [
+    {
+      "evidenceId": "e1",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:09.920Z"
+    },
+    {
+      "evidenceId": "e2",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:09.922Z"
+    },
+    {
+      "evidenceId": "e3",
+      "result": "not-found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:09.923Z"
+    },
+    {
+      "evidenceId": "e4",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:09.925Z"
+    },
+    {
+      "evidenceId": "e5",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:09.925Z"
+    },
+    {
+      "evidenceId": "e6",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:09.926Z"
+    },
+    {
+      "evidenceId": "e7",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:11.240Z"
+    },
+    {
+      "evidenceId": "e8",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:11.893Z"
+    },
+    {
+      "evidenceId": "e9",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:11.900Z"
+    },
+    {
+      "evidenceId": "e10",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:12.031Z"
+    },
+    {
+      "evidenceId": "e11",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:12.986Z"
+    },
+    {
+      "evidenceId": "e12",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:13.213Z"
+    },
+    {
+      "evidenceId": "e13",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:13.425Z"
+    },
+    {
+      "evidenceId": "e14",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:13.632Z"
+    },
+    {
+      "evidenceId": "e15",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:14.194Z"
+    },
+    {
+      "evidenceId": "e16",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:24:14.200Z"
+    }
+  ],
+  "probe": {
+    "url": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+    "httpStatus": 200,
+    "finalUrl": "https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard",
+    "requiresLogin": true,
+    "note": "Reached the portal (HTTP 200) and hit a sign-in wall. An agent can't go further without your account — this is where you take over.",
+    "checkedAt": "2026-12-06T07:24:09.926Z"
+  }
+}

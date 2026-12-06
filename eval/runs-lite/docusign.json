@@ -1,0 +1,246 @@
+{
+  "app": {
+    "name": "DocuSign",
+    "slug": "docusign",
+    "website": "https://www.docusign.com",
+    "category": "E-Signature",
+    "devPortalUrl": "https://developers.docusign.com/",
+    "docsUrl": "https://developers.docusign.com/platform/auth/"
+  },
+  "composio": {
+    "managedApp": "no",
+    "note": "Composio does not provide a managed DocuSign app. You must create an Integration Key in your own DocuSign developer account and input those credentials into Composio."
+  },
+  "verdict": {
+    "difficulty": "self-serve",
+    "headline": "You can go live instantly via the self-service streamlined Go-Live experience in the DocuSign Admin portal.",
+    "firstConnection": {
+      "label": "15–30 min",
+      "minHours": 0.25,
+      "maxHours": 0.5
+    },
+    "publicLaunch": {
+      "label": "15–30 min",
+      "minHours": 0.25,
+      "maxHours": 0.5
+    }
+  },
+  "tracks": [
+    {
+      "id": "self-serve-go-live",
+      "label": "Standard Integration",
+      "when": "All integrations use the automated Go-Live process.",
+      "handsOn": {
+        "label": "15–30 min",
+        "minHours": 0.25,
+        "maxHours": 0.5
+      },
+      "wait": {
+        "label": "Instant",
+        "minHours": 0,
+        "maxHours": 0
+      },
+      "review": "Automated validation",
+      "limits": "None (unrestricted)",
+      "evidenceIds": [
+        "e4",
+        "e5"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Create Integration Key",
+      "detail": "Sign in to your DocuSign account. Go to Admin -> Integrations -> Apps and Keys. Click 'Add App and Integration Key'. Provide a name and select 'Authorization Code Grant'.",
+      "owner": "you",
+      "trackIds": [
+        "self-serve-go-live"
+      ],
+      "evidenceIds": [
+        "e3"
+      ]
+    },
+    {
+      "title": "Configure Redirect URI and Secret",
+      "detail": "Add 'https://backend.composio.dev/api/v1/auth-apps/add' as the Redirect URI. Click 'Add Secret Key', copy it immediately, and save it securely.",
+      "owner": "you",
+      "trackIds": [
+        "self-serve-go-live"
+      ],
+      "evidenceIds": [
+        "e3",
+        "e7"
+      ]
+    },
+    {
+      "title": "Promote to Production",
+      "detail": "In the Apps and Keys page, trigger the 'Go-Live' flow. The system will perform automated validation and promote your key instantly if it meets criteria.",
+      "owner": "you",
+      "trackIds": [
+        "self-serve-go-live"
+      ],
+      "evidenceIds": [
+        "e4"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "item": "DocuSign Account",
+      "detail": "Must have an account with Admin permissions to access the Apps and Keys section.",
+      "trackIds": [
+        "self-serve-go-live"
+      ],
+      "evidenceIds": [
+        "e1"
+      ]
+    },
+    {
+      "item": "Exact Redirect URI",
+      "detail": "Must match your Composio setup exactly. Use https://backend.composio.dev/api/v1/auth-apps/add.",
+      "trackIds": [
+        "self-serve-go-live"
+      ],
+      "evidenceIds": [
+        "e3"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Client secret lost",
+      "signal": "Secret key masked in portal",
+      "fix": "Generate a new Secret Key in the Apps and Keys configuration; you cannot recover the old one.",
+      "evidenceIds": [
+        "e7"
+      ]
+    },
+    {
+      "issue": "Environment mismatch",
+      "signal": "Auth error during connection",
+      "fix": "Ensure the authorization URL in Composio matches your environment: use account-d.docusign.com for demo/sandbox or account.docusign.com for production.",
+      "evidenceIds": [
+        "e8"
+      ]
+    }
+  ],
+  "composioSetup": {
+    "redirectNote": "Use https://backend.composio.dev/api/v1/auth-apps/add as the redirect URI in your DocuSign app. This must match the URI configured in the Composio auth app settings.",
+    "credentials": "Paste your Integration Key (Client ID) and Secret (Client Secret) from the DocuSign Apps and Keys page into the Composio custom auth provider configuration."
+  },
+  "agentDrafts": [
+    {
+      "title": "Scope Justification",
+      "body": "This application uses the [YOUR APP NAME] integration to securely read document status and submit envelopes for signature via the eSignature REST API, requiring 'signature' and 'impersonation' permissions for authorized users."
+    }
+  ],
+  "ongoing": [
+    "Annual audit of account security settings",
+    "Monitoring API usage to ensure no rate limit hitting"
+  ],
+  "uncertainties": [
+    "Exact technical conditions for failing the automated Go-Live validation check."
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "claim": "Admin role required for app setup",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://developers.docusign.com/",
+      "quote": "Sign in to DocuSign and click Admin in the top navigation. If you don't see it, ask your account owner for the Admin role."
+    },
+    {
+      "id": "e3",
+      "claim": "Integration key creation process and redirect URI requirement",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/docusign",
+      "quote": "Under Additional Settings > Redirect URIs, click + Add URI and enter https://backend.composio.dev/api/v1/auth-apps/add."
+    },
+    {
+      "id": "e4",
+      "claim": "Streamlined Go-Live flow",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://community.docusign.com/developer-tools-175/no-more-20-api-calls-introducing-the-streamlined-integration-go-live-experience-in-apps-keys-25623",
+      "quote": "Going live is now seamless. Simply select your integration type, enter your production account details, and the built-in validation will check"
+    },
+    {
+      "id": "e5",
+      "claim": "Instant Go-Live eligibility",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://community.docusign.com/developer-tools-175/no-more-20-api-calls-introducing-the-streamlined-integration-go-live-experience-in-apps-keys-25623",
+      "quote": "If eligible, your integration can, in most cases, go live instantly."
+    },
+    {
+      "id": "e7",
+      "claim": "Secret key masking",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/docusign",
+      "quote": "DocuSign masks it once you leave the page."
+    },
+    {
+      "id": "e8",
+      "claim": "Environment URL matching",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/docusign",
+      "quote": "Set the authorization URL field ( full ) to match where your app is registered: https://account-d.docusign.com"
+    }
+  ],
+  "meta": {
+    "method": "agent",
+    "generatedAt": "2026-12-04T17:40:37.173Z",
+    "model": "gemini-3.5-flash-lite, gemini-3.1-flash-lite",
+    "durationMs": 138016
+  },
+  "checks": [
+    {
+      "evidenceId": "e1",
+      "result": "not-found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:40:34.410Z"
+    },
+    {
+      "evidenceId": "e3",
+      "result": "partial",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:40:34.411Z"
+    },
+    {
+      "evidenceId": "e4",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:40:34.412Z"
+    },
+    {
+      "evidenceId": "e5",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:40:34.414Z"
+    },
+    {
+      "evidenceId": "e7",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:40:34.415Z"
+    },
+    {
+      "evidenceId": "e8",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:40:34.415Z"
+    }
+  ],
+  "probe": {
+    "url": "https://developers.docusign.com/",
+    "httpStatus": 200,
+    "finalUrl": "https://developers.docusign.com/",
+    "requiresLogin": true,
+    "note": "Reached the portal (HTTP 200) and hit a sign-in wall. An agent can't go further without your account — this is where you take over.",
+    "checkedAt": "2026-12-04T17:40:34.415Z"
+  }
+}

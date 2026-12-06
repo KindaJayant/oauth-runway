@@ -1,0 +1,273 @@
+{
+  "app": {
+    "name": "GitHub",
+    "slug": "github",
+    "website": "https://github.com",
+    "category": "Developer Tools",
+    "devPortalUrl": "https://github.com/settings/developers",
+    "docsUrl": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app"
+  },
+  "composio": {
+    "managedApp": "yes",
+    "note": "Composio provides a managed integration, but you can configure your own custom OAuth app credentials (Client ID and Client Secret) to bypass rate limits or use custom branding."
+  },
+  "verdict": {
+    "difficulty": "self-serve",
+    "headline": "GitHub OAuth apps require no formal review or approval to launch publicly, allowing instant setup with zero user caps.",
+    "firstConnection": {
+      "label": "15-30 min",
+      "minHours": 0.25,
+      "maxHours": 0.5
+    },
+    "publicLaunch": {
+      "label": "15-30 min",
+      "minHours": 0.25,
+      "maxHours": 0.5
+    }
+  },
+  "tracks": [
+    {
+      "id": "standard",
+      "label": "Standard OAuth App",
+      "when": "Creating a standard custom OAuth integration for internal use or public deployment.",
+      "handsOn": {
+        "label": "15-30 min",
+        "minHours": 0.25,
+        "maxHours": 0.5
+      },
+      "wait": {
+        "label": "None",
+        "minHours": 0,
+        "maxHours": 0
+      },
+      "review": "None",
+      "limits": "5,000 requests per hour per user token",
+      "evidenceIds": [
+        "e1",
+        "e2",
+        "e3"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Navigate to Developer Settings",
+      "detail": "In the upper-right corner of any page on GitHub, click your profile picture, then click Settings. In the left sidebar, click Developer settings. In the left sidebar, click OAuth apps.",
+      "owner": "you",
+      "trackIds": [
+        "standard"
+      ],
+      "evidenceIds": [
+        "e1"
+      ]
+    },
+    {
+      "title": "Create a New OAuth App",
+      "detail": "Click New OAuth App. Fill in Application name, Homepage URL, and Authorization callback URL. Use https://backend.composio.dev/api/v3/toolkits/auth/callback (or https://backend.composio.dev/api/v1/auth-apps/add) as your callback URL. Avoid using sensitive internal URLs in public fields.",
+      "owner": "you",
+      "trackIds": [
+        "standard"
+      ],
+      "evidenceIds": [
+        "e2",
+        "e4",
+        "e5"
+      ]
+    },
+    {
+      "title": "Configure Token Expiration Settings",
+      "detail": "Decide whether to keep 'Expire user access tokens' enabled (8-hour expiration with refresh tokens) or uncheck it if your codebase expects long-lived tokens by default.",
+      "owner": "you",
+      "trackIds": [
+        "standard"
+      ],
+      "evidenceIds": [
+        "e6"
+      ]
+    },
+    {
+      "title": "Generate Client Secrets",
+      "detail": "Generate a Client Secret and copy both the Client ID and Client Secret into your custom auth config in Composio.",
+      "owner": "you",
+      "trackIds": [
+        "standard"
+      ],
+      "evidenceIds": [
+        "e4"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "item": "Application Name",
+      "detail": "A public-facing name for your app.",
+      "trackIds": [
+        "standard"
+      ],
+      "evidenceIds": [
+        "e2"
+      ]
+    },
+    {
+      "item": "Homepage URL",
+      "detail": "The full URL to your app's website.",
+      "trackIds": [
+        "standard"
+      ],
+      "evidenceIds": [
+        "e2"
+      ]
+    },
+    {
+      "item": "Authorization Callback URL",
+      "detail": "The redirect URI matching your backend configuration (e.g., Composio callback). Up to 10 callback URLs are supported.",
+      "trackIds": [
+        "standard"
+      ],
+      "evidenceIds": [
+        "e2",
+        "e7"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Redirect URI mismatch error during authorization",
+      "signal": "The provider returns a redirect_uri_mismatch error when attempting to authenticate.",
+      "fix": "Ensure the callback URL registered in your GitHub OAuth app settings matches the redirect URI provided in your Composio auth configuration exactly.",
+      "evidenceIds": [
+        "e4"
+      ]
+    },
+    {
+      "issue": "Token expiration authentication failures",
+      "signal": "API requests fail with expired token errors shortly after user authentication.",
+      "fix": "Either update your application code to handle refresh tokens for 8-hour expiring tokens, or uncheck 'Expire user access tokens' in your GitHub OAuth app settings.",
+      "evidenceIds": [
+        "e6"
+      ]
+    }
+  ],
+  "composioSetup": {
+    "redirectNote": "Use https://backend.composio.dev/api/v3/toolkits/auth/callback (or the legacy https://backend.composio.dev/api/v1/auth-apps/add) as the Authorization callback URL in your GitHub app settings and set it as oauth_redirect_uri in your Composio config. Both sides must match exactly.",
+    "credentials": "Paste your GitHub OAuth Client ID and Client Secret into your custom auth configuration in Composio."
+  },
+  "agentDrafts": [
+    {
+      "title": "GitHub App Description and Details",
+      "body": "Application Name: [YOUR APP NAME]\nHomepage URL: https://[your-domain].com\nAuthorization callback URL: https://backend.composio.dev/api/v3/toolkits/auth/callback\nDescription: AI agent toolkit integration for executing developer workflows via Composio."
+    }
+  ],
+  "ongoing": [
+    "Monitor API rate limits (5,000 requests per hour per user token).",
+    "Rotate client secrets periodically according to your security best practices."
+  ],
+  "uncertainties": [
+    "Exact local development redirect URI support rules (HTTP vs HTTPS for localhost callbacks) were not fully detailed in the current documentation snippets.",
+    "Whether GitHub will mandate formal verification for standard OAuth apps in future platform updates."
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "claim": "Access developer settings and OAuth apps via profile settings menu.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "In the upper-right corner of any page on GitHub, click your profile picture, then click Settings. In the left sidebar, click Developer settings. In the left sidebar, click OAuth apps."
+    },
+    {
+      "id": "e2",
+      "claim": "Required fields include Application name, Homepage URL, and Authorization callback URL.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "In \"Application name\", type the name of your app. In \"Homepage URL\", type the full URL to your app's website. In \"Authorization callback URL\", type the callback URL of your app."
+    },
+    {
+      "id": "e3",
+      "claim": "OAuth apps do not require active review to be used publicly.",
+      "status": "inferred",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": ""
+    },
+    {
+      "id": "e4",
+      "claim": "Credentials like Client ID and Client Secret are used in custom auth configs, and callback URLs must match.",
+      "status": "inferred",
+      "sourceType": "third-party",
+      "url": "https://docs.composio.dev",
+      "quote": ""
+    },
+    {
+      "id": "e5",
+      "claim": "Avoid using sensitive data, such as internal URLs, when creating an OAuth app.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "Warning: Only use information in your OAuth app that you consider public. Avoid using sensitive data, such as internal URLs, when creating an OAuth app."
+    },
+    {
+      "id": "e6",
+      "claim": "OAuth app tokens are long-lived by default, but can be configured to expire after 8 hours with a refresh token.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
+      "quote": "OAuth app tokens re long-lived by default. You can also configure your OAuth app to use user access tokens that expire after eight hours and can be renewed with a refresh token."
+    },
+    {
+      "id": "e7",
+      "claim": "You can enter up to 10 callback URLs.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "You can enter up to 10 callback URLs. To add additional callback URLs, click Add callback URL ."
+    }
+  ],
+  "meta": {
+    "method": "agent",
+    "generatedAt": "2026-12-04T17:41:02.482Z",
+    "model": "gemini-3.5-flash-lite",
+    "durationMs": 25309
+  },
+  "checks": [
+    {
+      "evidenceId": "e1",
+      "result": "partial",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:41:01.690Z"
+    },
+    {
+      "evidenceId": "e2",
+      "result": "partial",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:41:01.691Z"
+    },
+    {
+      "evidenceId": "e5",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:41:01.691Z"
+    },
+    {
+      "evidenceId": "e6",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:41:01.692Z"
+    },
+    {
+      "evidenceId": "e7",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-04T17:41:01.692Z"
+    }
+  ],
+  "probe": {
+    "url": "https://github.com/settings/developers",
+    "httpStatus": 200,
+    "finalUrl": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fsettings%2Fdevelopers",
+    "requiresLogin": true,
+    "note": "Reached the portal (HTTP 200) and hit a sign-in wall. An agent can't go further without your account — this is where you take over.",
+    "checkedAt": "2026-12-04T17:41:01.692Z"
+  }
+}

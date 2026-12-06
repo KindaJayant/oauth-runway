@@ -52,6 +52,10 @@ const KEY_FACTS: Record<string, [string, RegExp][]> = {
   ],
 };
 
+const NOTES = `- **Ground truth was corrected once, after the 2026-12-06 run.** The agent rated Slack formal-review: an AI agent that reads message history hits the 1 request/minute cap on unlisted apps, so real launch means Marketplace review. My curated Slack guide said light-review while its own headline said the same thing about Marketplace, and it mixed two tracks in one launch time, breaking the rule the agent is held to. I fixed the curated guide. Agreement before the fix: 89% (16/18); after: 94% (17/18).
+- **Spotify's timing "miss" is a scoring artifact.** Both guides say public launch isn't available without 250k+ MAU, but the curated range is stored as a non-numeric "not available".
+- **Models are mixed per run** because free daily quotas run out mid-run; the Model column shows what each guide used. Baseline on lite models only: [RESULTS-lite.md](RESULTS-lite.md) (78% agreement, 67% quotes found).`;
+
 const overlap = (a: { minHours: number; maxHours: number }, b: { minHours: number; maxHours: number }) =>
   a.minHours <= b.maxHours * 1.5 && b.minHours <= a.maxHours * 1.5; // 50% tolerance
 
@@ -107,7 +111,7 @@ const runs = existsSync("eval/runs")
   ? readdirSync("eval/runs").filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(`eval/runs/${f}`, "utf8")) as Guide & { _slug?: string })
   : [];
 let md = `# Eval results\n\nGenerated ${new Date().toISOString().slice(0, 10)} by \`scripts/eval.mts\`. Ground truth: the curated, hand-verified guides.\n\n`;
-md += "| App | Time | Difficulty | Managed app | Time ranges overlap | Key facts | Quotes found | Sourced claims | Structure |\n|---|---|---|---|---|---|---|---|---|\n";
+md += "| App | Model | Time | Difficulty | Managed app | Time ranges overlap | Key facts | Quotes found | Sourced claims | Structure |\n|---|---|---|---|---|---|---|---|---|---|\n";
 const detail: string[] = [];
 const totals = { agree: 0, agreeOf: 0, facts: 0, factsOf: 0, found: 0, checked: 0, sourced: 0, claims: 0, struct: 0, structOf: 0 };
 
@@ -118,7 +122,7 @@ for (const g of runs) {
   const ev = evidence(g);
   const st = structure(g);
   const facts = (KEY_FACTS[slug] ?? []).map(([label, re]) => [label, re.test(text)] as const);
-  const cells: string[] = [g.app.name, `${Math.round((g.meta.durationMs ?? 0) / 1000)}s`];
+  const cells: string[] = [g.app.name, (g.meta.model ?? "").replace(/gemini-/g, ""), `${Math.round((g.meta.durationMs ?? 0) / 1000)}s`];
   if (truth) {
     const diff = g.verdict.difficulty === truth.verdict.difficulty;
     const managed = g.composio.managedApp === truth.composio.managedApp;
@@ -149,6 +153,7 @@ for (const g of runs) {
 const pct = (a: number, b: number) => (b ? `${Math.round((100 * a) / b)}% (${a}/${b})` : "–");
 md += `\n**Totals:** agreement with ground truth ${pct(totals.agree, totals.agreeOf)} · key facts ${pct(totals.facts, totals.factsOf)} · quotes found ${pct(totals.found, totals.checked)} · sourced ${pct(totals.sourced, totals.claims)} · structure ${pct(totals.struct, totals.structOf)}\n`;
 if (detail.length) md += `\n## Misses\n\n${detail.join("\n\n")}\n`;
+md += `\n## Notes\n\n${NOTES}\n`;
 writeFileSync("eval/RESULTS.md", md);
 console.log(md);
 

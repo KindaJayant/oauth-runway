@@ -1,0 +1,686 @@
+{
+  "app": {
+    "name": "Slack",
+    "slug": "slack",
+    "website": "https://slack.com",
+    "category": "Communication",
+    "devPortalUrl": "https://api.slack.com/apps",
+    "docsUrl": "https://docs.slack.dev/authentication/installing-with-oauth"
+  },
+  "composio": {
+    "managedApp": "yes",
+    "note": "Composio offers managed OAuth apps (Standard and Legacy). Standard is Slack-approved with standard rate limits but cannot receive four core message triggers. Legacy receives all triggers but triggers Slack unlisted warnings and lower limits. Bring your own app if you need custom branding, custom scopes, full event triggers, or need to bypass workspace policies blocking non-Marketplace apps."
+  },
+  "verdict": {
+    "difficulty": "formal-review",
+    "headline": "Internal and unlisted multi-workspace apps connect immediately, but lifting the 1 req/min unlisted history limit and clearing enterprise admin blocks requires Slack Marketplace review (8–12 weeks) and a prerequisite 10 active workspaces with 20 MAU.",
+    "firstConnection": {
+      "label": "15–30 min",
+      "minHours": 0.25,
+      "maxHours": 0.5
+    },
+    "publicLaunch": {
+      "label": "8–12 weeks",
+      "minHours": 1344,
+      "maxHours": 2016
+    }
+  },
+  "tracks": [
+    {
+      "id": "internal",
+      "label": "Single Workspace / Internal Team",
+      "when": "App is installed exclusively on the development workspace where it was created.",
+      "handsOn": {
+        "label": "15–30 min",
+        "minHours": 0.25,
+        "maxHours": 0.5
+      },
+      "wait": {
+        "label": "0 min",
+        "minHours": 0,
+        "maxHours": 0
+      },
+      "review": "None",
+      "limits": "Cannot be installed on other Slack workspaces. Tokens do not expire unless rotation is opted in.",
+      "evidenceIds": [
+        "e1",
+        "e13",
+        "e15"
+      ]
+    },
+    {
+      "id": "unlisted-multi-workspace",
+      "label": "Multi-Workspace Pilot / Unlisted Distribution",
+      "when": "App is shared across multiple external workspaces via OAuth link without being listed in the Slack Marketplace directory.",
+      "handsOn": {
+        "label": "30–60 min",
+        "minHours": 0.5,
+        "maxHours": 1
+      },
+      "wait": {
+        "label": "0 min",
+        "minHours": 0,
+        "maxHours": 0
+      },
+      "review": "None (self-serve checklist via 'Activate Public Distribution').",
+      "limits": "conversations.history and conversations.replies are severely throttled to Tier 1 (1 req/min, max 15 messages/req) for unlisted commercial apps created since May 29, 2025. Many enterprise workspaces enforce 'Require approved apps' and will block installation without admin consent.",
+      "evidenceIds": [
+        "e9",
+        "e14",
+        "e16"
+      ]
+    },
+    {
+      "id": "marketplace",
+      "label": "Slack Marketplace Public Listing",
+      "when": "Public commercial apps seeking discoverability in the Slack App Directory, full Tier 3 rate limits on message history, and broad enterprise acceptance.",
+      "handsOn": {
+        "label": "2–3 weeks",
+        "minHours": 80,
+        "maxHours": 120
+      },
+      "wait": {
+        "label": "8–12 weeks",
+        "minHours": 1344,
+        "maxHours": 2016
+      },
+      "review": "Human preliminary review (up to 10 business days) plus functional & security review (up to 10 weeks).",
+      "limits": "Must already have at least 10 active workspaces and 20 MAU before submission; apps failing this threshold are blocked from resubmitting for 30 days. Prohibits using Slack data to train LLMs or requesting admin/export scopes. Live settings lock upon approval.",
+      "evidenceIds": [
+        "e10",
+        "e11",
+        "e12",
+        "e19",
+        "e20"
+      ]
+    }
+  ],
+  "steps": [
+    {
+      "title": "Create a new Slack app",
+      "detail": "Navigate to https://api.slack.com/apps and click 'Create New App' -> 'From scratch'. Name your application and select your primary development workspace.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e1",
+        "e5"
+      ]
+    },
+    {
+      "title": "Configure Redirect URLs",
+      "detail": "In the left navigation under Features, select 'OAuth & Permissions'. Scroll down to 'Redirect URLs' and click 'Add New Redirect URL'. Enter Composio's callback URI (either the recommended https://backend.composio.dev/api/v3/toolkits/auth/callback or legacy https://backend.composio.dev/api/v1/auth-apps/add). Click Add and then 'Save URLs'. Both URLs must match exactly on Slack and Composio.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e6",
+        "e7",
+        "e8"
+      ]
+    },
+    {
+      "title": "Configure Bot and User Token Scopes",
+      "detail": "On the same 'OAuth & Permissions' page, scroll to 'Scopes'. Under 'Bot Token Scopes' and 'User Token Scopes', add the permissions your Composio integration requires (e.g., chat:write, channels:read, users:read). Optional scopes can be flagged if you want users to selectively approve permissions.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e2",
+        "e8",
+        "e17"
+      ]
+    },
+    {
+      "title": "Retrieve App Credentials",
+      "detail": "Go to 'Settings' -> 'Basic Information' and scroll to 'App Credentials'. Copy the Client ID, Client Secret, and Signing Secret / Verification Token for webhook events.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e8"
+      ]
+    },
+    {
+      "title": "Connect credentials to Composio",
+      "detail": "In the Composio Dashboard, open Slack Auth Configs, create a custom OAuth configuration, and paste your Slack Client ID, Client Secret, and required scopes. Ensure the configured redirect URI matches the one saved in Slack.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e3",
+        "e4",
+        "e7"
+      ]
+    },
+    {
+      "title": "Activate Public Distribution (for multi-workspace use)",
+      "detail": "Under 'Settings' -> 'Manage Distribution', verify the checklist (add App Home, remove hardcoded workspace IDs) and click 'Activate Public Distribution'. This generates a public OAuth shareable link for external workspaces without submitting to the directory.",
+      "owner": "you",
+      "trackIds": [
+        "unlisted-multi-workspace",
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e9"
+      ]
+    },
+    {
+      "title": "Acquire prerequisite usage for Marketplace",
+      "detail": "Distribute your unlisted app link to beta customers until you sustain at least 10 active workspaces and 20 monthly active users across the trailing 28 days. Submissions below this threshold are rejected automatically with a mandatory 30-day lockout.",
+      "owner": "you",
+      "trackIds": [
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e10",
+        "e18"
+      ]
+    },
+    {
+      "title": "Prepare Marketplace assets and demo video",
+      "detail": "Produce a short demo video showing real-time OAuth installation, permission consent, and agent interactions. Draft your privacy policy, terms of service, and clear scope justifications verifying that Slack data is never used to train LLMs.",
+      "owner": "agent",
+      "trackIds": [
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e11",
+        "e12"
+      ]
+    },
+    {
+      "title": "Submit app for Marketplace Review",
+      "detail": "In 'Settings' -> 'Manage Distribution', click 'Submit to App Directory'. Provide test login credentials with full access, paste your demo video link, and submit.",
+      "owner": "you",
+      "trackIds": [
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e10",
+        "e12"
+      ]
+    },
+    {
+      "title": "Undergo preliminary and security/functional review",
+      "detail": "Slack staff will perform a preliminary review (up to 10 business days) followed by an in-depth security and functional assessment (up to 10 weeks). Address feedback immediately to avoid review resets.",
+      "owner": "provider",
+      "trackIds": [
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e12",
+        "e19"
+      ]
+    }
+  ],
+  "requirements": [
+    {
+      "item": "Slack Workspace",
+      "detail": "A Slack workspace where you have permission to install and develop apps.",
+      "trackIds": [],
+      "evidenceIds": [
+        "e1",
+        "e5"
+      ]
+    },
+    {
+      "item": "HTTPS Redirect URI",
+      "detail": "Redirect URLs must use HTTPS and cannot contain fragments or anchors (#).",
+      "trackIds": [],
+      "evidenceIds": [
+        "e6",
+        "e7"
+      ]
+    },
+    {
+      "item": "Marketplace Usage Threshold",
+      "detail": "Must be installed on at least 10 active workspaces and used by at least 20 monthly active users in the past 28 days before submission.",
+      "trackIds": [
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e10",
+        "e18"
+      ]
+    },
+    {
+      "item": "Demo Video and Test Accounts",
+      "detail": "A video demonstration of the OAuth flow and agent features, plus fully functional test account credentials for reviewers.",
+      "trackIds": [
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e12"
+      ]
+    },
+    {
+      "item": "LLM Training Prohibition Compliance",
+      "detail": "Apps must not use customer Slack data to train Large Language Models.",
+      "trackIds": [
+        "marketplace"
+      ],
+      "evidenceIds": [
+        "e11"
+      ]
+    }
+  ],
+  "blockers": [
+    {
+      "issue": "Redirect URI Mismatch",
+      "signal": "Slack returns 'bad_redirect_uri' error during the OAuth handshake.",
+      "fix": "Ensure the redirect URI entered in Composio matches the entry under 'Redirect URLs' in Slack API exactly, character-for-character. If using https://backend.composio.dev/api/v3/toolkits/auth/callback, verify it is saved in both Slack and Composio.",
+      "evidenceIds": [
+        "e7",
+        "e21"
+      ]
+    },
+    {
+      "issue": "Scope Mismatch / Missing Scopes",
+      "signal": "OAuth authorization screen shows scope error or fails during token exchange.",
+      "fix": "Every scope configured in your Composio auth config must also be added under 'OAuth & Permissions' (either under Bot Token Scopes or User Token Scopes) in the Slack App dashboard.",
+      "evidenceIds": [
+        "e8",
+        "e22"
+      ]
+    },
+    {
+      "issue": "Sign in with Slack Conflict",
+      "signal": "Slack returns an invalid scope error when requesting openid alongside bot/user scopes.",
+      "fix": "Do not mix Sign in with Slack scopes (openid, profile, email) with standard Web API scopes (e.g. chat:write) in the same OAuth authorization request.",
+      "evidenceIds": [
+        "e23"
+      ]
+    },
+    {
+      "issue": "Workspace Admin Approval Required",
+      "signal": "Users attempting to install see 'Require approved apps' prompt requesting administrator permission.",
+      "fix": "Workspace policies enforce admin approval for unlisted/non-Marketplace apps. Users must submit an in-Slack request to their IT administrator, or the app must be published to the Slack Marketplace.",
+      "evidenceIds": [
+        "e14",
+        "e24"
+      ]
+    },
+    {
+      "issue": "Low Usage Rejection Lockout",
+      "signal": "Marketplace review is immediately rejected and the dashboard blocks submission for 30 days.",
+      "fix": "Do not submit to Marketplace until telemetry confirms at least 10 active workspaces and 20 active users in the preceding 28 days.",
+      "evidenceIds": [
+        "e10",
+        "e18"
+      ]
+    }
+  ],
+  "composioSetup": {
+    "redirectNote": "The recommended redirect URI is https://backend.composio.dev/api/v3/toolkits/auth/callback. The older URI https://backend.composio.dev/api/v1/auth-apps/add is also supported. Ensure the exact URL configured in Slack App settings matches the oauth_redirect_uri in your Composio auth config to avoid bad_redirect_uri.",
+    "credentials": "In the Composio Slack auth config, provide Client ID, Client Secret, and Signing Secret / Verification Token (copied from Basic Information -> App Credentials), along with your required scopes."
+  },
+  "agentDrafts": [
+    {
+      "title": "Slack Marketplace Submission Description & AI/LLM Disclosure",
+      "body": "App Name: [YOUR APP NAME]\nSummary: [YOUR APP NAME] is an AI-powered assistant that automates workflows, responds to channel queries, and assists team members via natural language.\n\nData Handling & AI Governance:\nOur application accesses Slack data strictly in real time to generate contextual responses for authorized end users. We explicitly certify that no Slack customer data, messages, or metadata are stored for secondary purposes or used to train, fine-tune, or evaluate Large Language Models (LLMs) or foundational machine learning models.\n\nScopes Requested:\n- chat:write: Required to post agent responses into channels where invited.\n- channels:history / conversations.history: Required solely to read immediate user prompts and thread context to synthesize answers.\n- users:read: Used to personalize mentions and respect channel membership permissions."
+    },
+    {
+      "title": "Marketplace Demo Video Recording Script",
+      "body": "Step 1 (0:00 - 0:25): Start at your web application landing page. Click 'Connect Slack'. Show the Slack OAuth consent screen displaying your verified app name, requested scopes, and target workspace.\nStep 2 (0:25 - 0:50): Click 'Allow'. Show successful redirect back to [YOUR APP] and display the connected status.\nStep 3 (0:50 - 1:30): Switch to the Slack client. Invite the bot into a test channel (#general). Mention the bot or type a command. Demonstrate the bot receiving the event, processing the tool call, and replying with an accurate message in-thread.\nStep 4 (1:30 - 2:00): Navigate to the bot's App Home tab. Show configuration options and demonstrate how a user can revoke or modify access."
+    }
+  ],
+  "ongoing": [
+    "Published Slack Marketplace apps have their configurations locked; modifying scopes, events, or endpoints requires creating an app update and undergoing re-review (up to 6 weeks).",
+    "Slack conducts periodic automated security scans and recurring reviews of Marketplace apps.",
+    "Switching an existing production integration from Composio's managed app to your custom app requires all existing connected users to re-authorize."
+  ],
+  "uncertainties": [
+    "Whether the strict 1 req/min rate limit on conversations.history applies to single-tenant custom OAuth apps used across an enterprise without Marketplace listing.",
+    "Exact maximum limit on the number of allowed Redirect URIs registered in the Slack App dashboard (Slack documentation states multiple are supported but omits a hard cap)."
+  ],
+  "evidence": [
+    {
+      "id": "e1",
+      "claim": "Slack App Management console is located at api.slack.com/apps.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/app-management/distribution.md",
+      "quote": "Go to your app's dashboard."
+    },
+    {
+      "id": "e2",
+      "claim": "Slack apps install via standard v2 OAuth 2.0 flow.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "quote": "Slack apps are installed with a v2 OAuth 2.0 flow."
+    },
+    {
+      "id": "e3",
+      "claim": "Composio provides managed OAuth auth for Slack.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "quote": "Composio-managed auth works without any setup: create a Slack auth config, choose Composio Managed , and connect."
+    },
+    {
+      "id": "e4",
+      "claim": "Custom apps allow custom branding, scopes, and avoid admin blocks.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "quote": "Use your own Slack app when you want your own branding, specific scopes, or full control over the app, or when a workspace blocks apps that aren't in the Slack Marketplace."
+    },
+    {
+      "id": "e5",
+      "claim": "Apps are created from scratch under Slack API: Your Apps.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "quote": "Go to Slack API: Your Apps and click Create New App → From scratch ."
+    },
+    {
+      "id": "e6",
+      "claim": "Slack OAuth redirect URIs must use HTTPS.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "quote": "The redirect_uri must use HTTPS."
+    },
+    {
+      "id": "e7",
+      "claim": "Composio's toolkit documentation lists backend.composio.dev/api/v1/auth-apps/add as the redirect URL.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "quote": "Under Redirect URLs , click Add New Redirect URL , enter https://backend.composio.dev/api/v1/auth-apps/add , click Add , then Save URLs ."
+    },
+    {
+      "id": "e8",
+      "claim": "Composio requires Client ID, Client Secret, and scopes configured under User/Bot Token Scopes.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "quote": "Open Basic Information and scroll to App Credentials . Copy the Client ID , Client Secret , and, if you'll use Slack triggers, the Verification Token ."
+    },
+    {
+      "id": "e9",
+      "claim": "Public distribution across multiple workspaces is enabled without review via Activate Public Distribution.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/app-management/distribution.md",
+      "quote": "Click Activate Public Distribution."
+    },
+    {
+      "id": "e10",
+      "claim": "Marketplace submission requires at least 10 active workspaces and 20 monthly active users.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/changelog/2026/11/02/slack-marketplace-submission-criteria.md",
+      "quote": "is installed on fewer than 10 active workspaces, and has fewer than 20 monthly active users"
+    },
+    {
+      "id": "e11",
+      "claim": "Slack forbids using Slack data to train Large Language Models.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-app-guidelines-and-requirements.md",
+      "quote": "use Slack data to train Large Language Models (LLMs)."
+    },
+    {
+      "id": "e12",
+      "claim": "A demo video is mandatory for Slack Marketplace submission.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide.md",
+      "quote": "A short video demo is required for new submissions and for updates that add functionality or scopes."
+    },
+    {
+      "id": "e13",
+      "claim": "Single-workspace apps can access the full range of app capabilities without external distribution.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/app-management/distribution.md",
+      "quote": "Undistributed apps exist on a single workspace and can use the full range of app capabilities, but they can't be distributed to other workspaces."
+    },
+    {
+      "id": "e14",
+      "claim": "Target workspaces can restrict unlisted apps to require admin authorization.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "quote": "Some workspaces will restrict app installation so that only workspace administrators can provide authorization."
+    },
+    {
+      "id": "e15",
+      "claim": "Standard bot and user tokens do not expire unless token rotation is enabled.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/authentication/tokens.md",
+      "quote": "Token rotation may not be turned off once it's turned on."
+    },
+    {
+      "id": "e16",
+      "claim": "Non-Marketplace apps face a 1 req/min rate limit on history endpoints since May 2025.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/changelog/2025/05/29/rate-limit-changes-for-non-marketplace-apps.md",
+      "quote": "The new rate limits will be updated to allow 1 request per minute and will return a maximum of 15 objects per request."
+    },
+    {
+      "id": "e17",
+      "claim": "Slack supports marking individual OAuth scopes as optional.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/changelog/2026/03/16/optional-scopes/",
+      "quote": "You can now mark individual OAuth scopes as optional when configuring your Slack app!"
+    },
+    {
+      "id": "e18",
+      "claim": "Apps failing Marketplace usage thresholds cannot resubmit for 30 days.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/changelog/2026/11/02/slack-marketplace-submission-criteria.md",
+      "quote": "Apps that don’t meet these thresholds will be unable to resubmit for 30 days, which gives developers time to build usage before trying again."
+    },
+    {
+      "id": "e19",
+      "claim": "Functional review for new Marketplace submissions takes up to 10 weeks.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide.md",
+      "quote": "...while the functional review takes up to 10 weeks for new submissions and 6 weeks for published apps resubmitting changes."
+    },
+    {
+      "id": "e20",
+      "claim": "Published Marketplace apps have their live configurations locked.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/slack-marketplace/slack-marketplace-review-guide.md",
+      "quote": "Once your app is published in the Slack Marketplace, the live version of your app is locked."
+    },
+    {
+      "id": "e21",
+      "claim": "Mismatched redirect URIs result in a bad_redirect_uri error.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "quote": "...and the parameter value must be the same for both steps — otherwise, you will encounter a bad_redirect_uri error"
+    },
+    {
+      "id": "e22",
+      "claim": "Every scope requested by the auth config must be pre-configured in the Slack app.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "quote": "Every scope the auth config requests must also be added to the Slack app, or users see scope errors."
+    },
+    {
+      "id": "e23",
+      "claim": "Combining Sign in with Slack scopes with regular API scopes causes an OAuth scope conflict.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.slack.dev/authentication/installing-with-oauth/",
+      "quote": "A scope conflict occurs when attempting to combine Sign in with Slack (SIWS) user scopes with non-Sign in with Slack scopes in the same OAuth flow"
+    },
+    {
+      "id": "e24",
+      "claim": "Require approved apps in App Management Settings forces an admin request.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/slack",
+      "quote": "Why am I being asked to submit a request during auth? Because Require approved apps is enabled in the workspace's App Management Settings ."
+    }
+  ],
+  "meta": {
+    "method": "agent",
+    "generatedAt": "2026-12-06T07:17:18.014Z",
+    "model": "gemini-4-hydrogen, gemini-3.8-flash",
+    "durationMs": 496860
+  },
+  "checks": [
+    {
+      "evidenceId": "e1",
+      "result": "not-found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:12.074Z"
+    },
+    {
+      "evidenceId": "e2",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:12.076Z"
+    },
+    {
+      "evidenceId": "e3",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:12.076Z"
+    },
+    {
+      "evidenceId": "e4",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:12.077Z"
+    },
+    {
+      "evidenceId": "e5",
+      "result": "partial",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:12.078Z"
+    },
+    {
+      "evidenceId": "e6",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:12.078Z"
+    },
+    {
+      "evidenceId": "e7",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:13.288Z"
+    },
+    {
+      "evidenceId": "e8",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:13.354Z"
+    },
+    {
+      "evidenceId": "e9",
+      "result": "not-found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:13.432Z"
+    },
+    {
+      "evidenceId": "e10",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:14.073Z"
+    },
+    {
+      "evidenceId": "e11",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:14.224Z"
+    },
+    {
+      "evidenceId": "e12",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:14.265Z"
+    },
+    {
+      "evidenceId": "e13",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:14.335Z"
+    },
+    {
+      "evidenceId": "e14",
+      "result": "not-found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:14.371Z"
+    },
+    {
+      "evidenceId": "e15",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:14.389Z"
+    },
+    {
+      "evidenceId": "e16",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:15.270Z"
+    },
+    {
+      "evidenceId": "e17",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:15.363Z"
+    },
+    {
+      "evidenceId": "e18",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:15.418Z"
+    },
+    {
+      "evidenceId": "e19",
+      "result": "partial",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:15.431Z"
+    },
+    {
+      "evidenceId": "e20",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:15.540Z"
+    },
+    {
+      "evidenceId": "e21",
+      "result": "partial",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:16.190Z"
+    },
+    {
+      "evidenceId": "e22",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:16.252Z"
+    },
+    {
+      "evidenceId": "e23",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:16.282Z"
+    },
+    {
+      "evidenceId": "e24",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:17:16.310Z"
+    }
+  ],
+  "probe": {
+    "url": "https://api.slack.com/apps",
+    "httpStatus": 200,
+    "finalUrl": "https://api.slack.com/apps",
+    "requiresLogin": true,
+    "note": "Reached the portal (HTTP 200) and hit a sign-in wall. An agent can't go further without your account — this is where you take over.",
+    "checkedAt": "2026-12-06T07:17:12.078Z"
+  }
+}

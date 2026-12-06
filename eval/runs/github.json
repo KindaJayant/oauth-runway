@@ -9,257 +9,480 @@
   },
   "composio": {
     "managedApp": "yes",
-    "note": "Composio provides a managed integration, but you can configure your own custom OAuth app credentials (Client ID and Client Secret) to bypass rate limits or use custom branding."
+    "note": "Composio offers a managed OAuth app out-of-the-box for GitHub. You only need your own GitHub OAuth app if you require your own branding on the consent screen, custom scopes, or dedicated credential rotation."
   },
   "verdict": {
     "difficulty": "self-serve",
-    "headline": "GitHub OAuth apps require no formal review or approval to launch publicly, allowing instant setup with zero user caps.",
+    "headline": "GitHub OAuth apps require zero review or approval for direct distribution and work instantly in production.",
     "firstConnection": {
-      "label": "15-30 min",
+      "label": "15–30 min",
       "minHours": 0.25,
       "maxHours": 0.5
     },
     "publicLaunch": {
-      "label": "15-30 min",
+      "label": "15–30 min",
       "minHours": 0.25,
       "maxHours": 0.5
     }
   },
   "tracks": [
     {
-      "id": "standard",
-      "label": "Standard OAuth App",
-      "when": "Creating a standard custom OAuth integration for internal use or public deployment.",
+      "id": "direct-oauth",
+      "label": "Direct OAuth (Internal or Public SaaS)",
+      "when": "Any app distributing authorization directly to users via standard OAuth without listing in the GitHub Marketplace",
       "handsOn": {
-        "label": "15-30 min",
+        "label": "15–30 min",
         "minHours": 0.25,
         "maxHours": 0.5
       },
       "wait": {
-        "label": "None",
+        "label": "0 min",
         "minHours": 0,
         "maxHours": 0
       },
       "review": "None",
-      "limits": "5,000 requests per hour per user token",
+      "limits": "Subject to runtime rate limits: 2,000 token generations per hour and 5,000 REST requests per hour per authenticated user.",
       "evidenceIds": [
         "e1",
-        "e2",
-        "e3"
+        "e7",
+        "e8"
+      ]
+    },
+    {
+      "id": "marketplace-listing",
+      "label": "GitHub Marketplace Listing",
+      "when": "You choose to publish your OAuth app to the public GitHub Marketplace directory or offer paid plans",
+      "handsOn": {
+        "label": "1–2 days",
+        "minHours": 8,
+        "maxHours": 16
+      },
+      "wait": {
+        "label": "2–4 weeks",
+        "minHours": 336,
+        "maxHours": 672
+      },
+      "review": "Formal human review by GitHub Marketplace team; requires publisher verification for paid listings",
+      "limits": "Cannot publish listing or charge customers on Marketplace until approved. Paid listings require minimum 200 existing users.",
+      "evidenceIds": [
+        "e9",
+        "e10",
+        "e17",
+        "e18"
       ]
     }
   ],
   "steps": [
     {
-      "title": "Navigate to Developer Settings",
-      "detail": "In the upper-right corner of any page on GitHub, click your profile picture, then click Settings. In the left sidebar, click Developer settings. In the left sidebar, click OAuth apps.",
+      "title": "Navigate to GitHub Developer Settings",
+      "detail": "Click your profile avatar in the top right > Settings > Developer settings > OAuth Apps > New OAuth App (or 'Register a new application').",
       "owner": "you",
-      "trackIds": [
-        "standard"
-      ],
+      "trackIds": [],
       "evidenceIds": [
         "e1"
       ]
     },
     {
-      "title": "Create a New OAuth App",
-      "detail": "Click New OAuth App. Fill in Application name, Homepage URL, and Authorization callback URL. Use https://backend.composio.dev/api/v3/toolkits/auth/callback (or https://backend.composio.dev/api/v1/auth-apps/add) as your callback URL. Avoid using sensitive internal URLs in public fields.",
+      "title": "Register Application Details and Callback URL",
+      "detail": "Fill in 'Application name' and 'Homepage URL'. For 'Authorization callback URL', use the Composio callback endpoint (either https://backend.composio.dev/api/v3/toolkits/auth/callback or https://backend.composio.dev/api/v1/auth-apps/add). Click 'Register application'.",
       "owner": "you",
-      "trackIds": [
-        "standard"
-      ],
+      "trackIds": [],
       "evidenceIds": [
-        "e2",
+        "e1",
         "e4",
-        "e5"
-      ]
-    },
-    {
-      "title": "Configure Token Expiration Settings",
-      "detail": "Decide whether to keep 'Expire user access tokens' enabled (8-hour expiration with refresh tokens) or uncheck it if your codebase expects long-lived tokens by default.",
-      "owner": "you",
-      "trackIds": [
-        "standard"
-      ],
-      "evidenceIds": [
         "e6"
       ]
     },
     {
-      "title": "Generate Client Secrets",
-      "detail": "Generate a Client Secret and copy both the Client ID and Client Secret into your custom auth config in Composio.",
+      "title": "Generate and Save Client Secret",
+      "detail": "From the newly registered app page, copy the Client ID. Click 'Generate a new client secret', authenticate if prompted, and immediately copy the secret. GitHub only displays this secret once.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e5"
+      ]
+    },
+    {
+      "title": "Configure Custom Auth in Composio",
+      "detail": "Open Composio dashboard, select the GitHub toolkit, create a custom auth configuration, and paste your Client ID, Client Secret, and matching redirect URL. Ensure the redirect URL matches what you entered in GitHub exactly.",
+      "owner": "you",
+      "trackIds": [],
+      "evidenceIds": [
+        "e3",
+        "e4"
+      ]
+    },
+    {
+      "title": "Complete Marketplace Listing Form (Optional)",
+      "detail": "Navigate to Marketplace in developer settings, configure public listing descriptions, link privacy policy and support URLs, specify pricing, and request publisher verification.",
       "owner": "you",
       "trackIds": [
-        "standard"
+        "marketplace-listing"
       ],
       "evidenceIds": [
-        "e4"
+        "e9",
+        "e10"
+      ]
+    },
+    {
+      "title": "Wait for Marketplace Listing Approval",
+      "detail": "Wait for the GitHub team to review your application listing and publisher credentials (typically 2 to 4 weeks). Direct OAuth remains fully operational during this wait.",
+      "owner": "provider",
+      "trackIds": [
+        "marketplace-listing"
+      ],
+      "evidenceIds": [
+        "e17"
       ]
     }
   ],
   "requirements": [
     {
-      "item": "Application Name",
-      "detail": "A public-facing name for your app.",
-      "trackIds": [
-        "standard"
-      ],
+      "item": "GitHub Account or Organization",
+      "detail": "A verified personal account or organization with administrative permissions to register developer applications.",
+      "trackIds": [],
       "evidenceIds": [
-        "e2"
+        "e1"
       ]
     },
     {
-      "item": "Homepage URL",
-      "detail": "The full URL to your app's website.",
-      "trackIds": [
-        "standard"
-      ],
+      "item": "Public Homepage URL and Logo",
+      "detail": "A valid public homepage URL required during OAuth app creation; a logo is required for branding on the authorization consent screen.",
+      "trackIds": [],
       "evidenceIds": [
-        "e2"
+        "e1"
       ]
     },
     {
-      "item": "Authorization Callback URL",
-      "detail": "The redirect URI matching your backend configuration (e.g., Composio callback). Up to 10 callback URLs are supported.",
+      "item": "Publisher Verification & 200 Users (Marketplace Paid Only)",
+      "detail": "For paid Marketplace listings, an organization must have two-factor authentication enabled, a verified domain, and a minimum of 200 active users.",
       "trackIds": [
-        "standard"
+        "marketplace-listing"
       ],
       "evidenceIds": [
-        "e2",
-        "e7"
+        "e10",
+        "e18"
       ]
     }
   ],
   "blockers": [
     {
-      "issue": "Redirect URI mismatch error during authorization",
-      "signal": "The provider returns a redirect_uri_mismatch error when attempting to authenticate.",
-      "fix": "Ensure the callback URL registered in your GitHub OAuth app settings matches the redirect URI provided in your Composio auth configuration exactly.",
+      "issue": "Organization OAuth App Restrictions",
+      "signal": "Users authorize successfully, but repository API calls fail to list or access private organization resources.",
+      "fix": "Target organizations have OAuth access restrictions enabled by default. Organization admins must approve the OAuth app under Organization Settings > Third-party Access.",
       "evidenceIds": [
-        "e4"
+        "e11"
       ]
     },
     {
-      "issue": "Token expiration authentication failures",
-      "signal": "API requests fail with expired token errors shortly after user authentication.",
-      "fix": "Either update your application code to handle refresh tokens for 8-hour expiring tokens, or uncheck 'Expire user access tokens' in your GitHub OAuth app settings.",
+      "issue": "Redirect URI Mismatch",
+      "signal": "GitHub displays 'The redirect_uri MUST match the registered callback URL for this application.'",
+      "fix": "Confirm whether your Composio auth config uses https://backend.composio.dev/api/v3/toolkits/auth/callback or https://backend.composio.dev/api/v1/auth-apps/add. The URL registered in GitHub's callback settings must match the Composio oauth_redirect_uri character-for-character.",
       "evidenceIds": [
+        "e4",
         "e6"
+      ]
+    },
+    {
+      "issue": "SAML SSO Session Inactive During Consent",
+      "signal": "User connects their GitHub account, but organization-owned repositories do not appear in API responses.",
+      "fix": "Instruct the user to log in to their company SAML Identity Provider before running the OAuth flow, or prompt them to authorize your app via their SAML SSO session.",
+      "evidenceIds": [
+        "e12"
+      ]
+    },
+    {
+      "issue": "User De-selected Required Scopes",
+      "signal": "Token response succeeds, but subsequent write/read operations return 403 or 404.",
+      "fix": "GitHub permits users to uncheck individual scopes during consent. Inspect the 'X-OAuth-Scopes' header on API responses or check granted scopes in the token payload to verify essential scopes were preserved.",
+      "evidenceIds": [
+        "e13"
       ]
     }
   ],
   "composioSetup": {
-    "redirectNote": "Use https://backend.composio.dev/api/v3/toolkits/auth/callback (or the legacy https://backend.composio.dev/api/v1/auth-apps/add) as the Authorization callback URL in your GitHub app settings and set it as oauth_redirect_uri in your Composio config. Both sides must match exactly.",
-    "credentials": "Paste your GitHub OAuth Client ID and Client Secret into your custom auth configuration in Composio."
+    "redirectNote": "Use https://backend.composio.dev/api/v3/toolkits/auth/callback (recommended) or https://backend.composio.dev/api/v1/auth-apps/add. Both work, but the value entered into GitHub's 'Authorization callback URL' field and Composio's oauth_redirect_uri setting must match identically.",
+    "credentials": "Paste the GitHub Client ID, Client Secret, and scopes (e.g., repo, user:email, read:org) into your custom auth configuration in Composio. Existing users will need to reconnect if you migrate from Composio's managed app to custom credentials."
   },
   "agentDrafts": [
     {
-      "title": "GitHub App Description and Details",
-      "body": "Application Name: [YOUR APP NAME]\nHomepage URL: https://[your-domain].com\nAuthorization callback URL: https://backend.composio.dev/api/v3/toolkits/auth/callback\nDescription: AI agent toolkit integration for executing developer workflows via Composio."
+      "title": "GitHub OAuth App Consent Screen Description",
+      "body": "[YOUR APP] AI Agent integration allows authorized users to manage repository issues, review pull requests, and automate code workflows directly within automated toolchains. All actions are authenticated securely through GitHub OAuth."
+    },
+    {
+      "title": "Organization Admin Approval Request Notice",
+      "body": "Hi [ADMIN NAME],\n\nOur team is connecting [YOUR APP] to automate repository management and PR workflows via GitHub OAuth. Because our organization enforces OAuth app access restrictions, an administrator must approve the application before it can access organizational repositories.\n\nPlease visit: Organization Settings > Third-party Access > OAuth application policy, find [YOUR APP], and click 'Grant access'.\n\nThank you!"
     }
   ],
   "ongoing": [
-    "Monitor API rate limits (5,000 requests per hour per user token).",
-    "Rotate client secrets periodically according to your security best practices."
+    "Rotate Client Secrets before they reach credential expiration policies or if compromised.",
+    "Prepare for the upcoming January 5, 2027 requirement where GitHub mandates expiring 8-hour access tokens for all new OAuth apps.",
+    "Monitor user re-authorizations if expanding scope requirements, as GitHub tokens require explicit user consent for scope elevation."
   ],
   "uncertainties": [
-    "Exact local development redirect URI support rules (HTTP vs HTTPS for localhost callbacks) were not fully detailed in the current documentation snippets.",
-    "Whether GitHub will mandate formal verification for standard OAuth apps in future platform updates."
+    "Whether GitHub will set a formal deprecation schedule for traditional OAuth Apps in favor of GitHub Apps with granular permissions.",
+    "Precise review SLA for voluntary Marketplace listings, as GitHub does not publish official guaranteed turnaround times."
   ],
   "evidence": [
     {
       "id": "e1",
-      "claim": "Access developer settings and OAuth apps via profile settings menu.",
+      "claim": "OAuth apps are created under Developer settings in personal or organization accounts.",
       "status": "sourced",
       "sourceType": "official",
       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
-      "quote": "In the upper-right corner of any page on GitHub, click your profile picture, then click Settings. In the left sidebar, click Developer settings. In the left sidebar, click OAuth apps."
+      "quote": "In the left sidebar, click Developer settings . In the left sidebar, click OAuth apps . Click New OAuth App ."
     },
     {
       "id": "e2",
-      "claim": "Required fields include Application name, Homepage URL, and Authorization callback URL.",
+      "claim": "Composio provides a managed OAuth app for GitHub.",
       "status": "sourced",
       "sourceType": "official",
-      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
-      "quote": "In \"Application name\", type the name of your app. In \"Homepage URL\", type the full URL to your app's website. In \"Authorization callback URL\", type the callback URL of your app."
+      "url": "https://docs.composio.dev/toolkits/github",
+      "quote": "Composio-managed OAuth available"
     },
     {
       "id": "e3",
-      "claim": "OAuth apps do not require active review to be used publicly.",
-      "status": "inferred",
+      "claim": "Developers can configure their own OAuth app credentials in Composio.",
+      "status": "sourced",
       "sourceType": "official",
-      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
-      "quote": ""
+      "url": "https://docs.composio.dev/toolkits/github",
+      "quote": "Use your own GitHub OAuth App when you want users to see your app's name on the consent screen and control scopes and credential rotation yourself."
     },
     {
       "id": "e4",
-      "claim": "Credentials like Client ID and Client Secret are used in custom auth configs, and callback URLs must match.",
-      "status": "inferred",
-      "sourceType": "third-party",
-      "url": "https://docs.composio.dev",
-      "quote": ""
+      "claim": "Composio callback URL must match the oauth_redirect_uri config field exactly.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.composio.dev/toolkits/github",
+      "quote": "Authorization callback URL : https://backend.composio.dev/api/v1/auth-apps/add . It must exactly match the oauth_redirect_uri field in your Composio auth config."
     },
     {
       "id": "e5",
-      "claim": "Avoid using sensitive data, such as internal URLs, when creating an OAuth app.",
+      "claim": "Client Secret must be saved immediately upon generation as GitHub shows it only once.",
       "status": "sourced",
       "sourceType": "official",
-      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
-      "quote": "Warning: Only use information in your OAuth app that you consider public. Avoid using sensitive data, such as internal URLs, when creating an OAuth app."
+      "url": "https://docs.composio.dev/toolkits/github",
+      "quote": "Click Register application , copy the Client ID , then click Generate a new client secret and copy it right away. GitHub shows it only once."
     },
     {
       "id": "e6",
-      "claim": "OAuth app tokens are long-lived by default, but can be configured to expire after 8 hours with a refresh token.",
-      "status": "sourced",
-      "sourceType": "official",
-      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/differences-between-github-apps-and-oauth-apps",
-      "quote": "OAuth app tokens re long-lived by default. You can also configure your OAuth app to use user access tokens that expire after eight hours and can be renewed with a refresh token."
-    },
-    {
-      "id": "e7",
-      "claim": "You can enter up to 10 callback URLs.",
+      "claim": "GitHub allows configuring up to 10 redirect callback URLs for OAuth apps.",
       "status": "sourced",
       "sourceType": "official",
       "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
       "quote": "You can enter up to 10 callback URLs. To add additional callback URLs, click Add callback URL ."
+    },
+    {
+      "id": "e7",
+      "claim": "OAuth apps are subject to a rate limit of 2,000 access token requests per hour.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/rate-limits-for-oauth-apps",
+      "quote": "OAuth apps are subject to a rate limit of 2,000 access token requests per hour ."
+    },
+    {
+      "id": "e8",
+      "claim": "GitHub limits 10 active tokens per user/app/scope combination.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps",
+      "quote": "There is a limit of ten tokens that are issued per user/application/scope combination, and a rate limit of ten tokens created per hour."
+    },
+    {
+      "id": "e9",
+      "claim": "Marketplace listing requires meeting published requirements including privacy policies.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app",
+      "quote": "Apps on GitHub Marketplace must meet the requirements outlined on this page before the listing can be published."
+    },
+    {
+      "id": "e10",
+      "claim": "Marketplace publisher verification requires 2FA and domain verification on an organization.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/github-marketplace/github-marketplace-overview/applying-for-publisher-verification-for-your-organization",
+      "quote": "Publisher verification ensures that GitHub has a way to contact you, that you've enabled two-factor authentication for your organization, and that your organization's domain has been verified."
+    },
+    {
+      "id": "e11",
+      "claim": "Organization access restrictions block OAuth apps until approved by an admin.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/organizations/managing-oauth-access-to-your-organizations-data/about-oauth-app-access-restrictions",
+      "quote": "When OAuth app access restrictions are enabled, organization members and outside collaborators cannot authorize OAuth app access to organization resources."
+    },
+    {
+      "id": "e12",
+      "claim": "Users must have an active SAML session when authorizing an OAuth app for SAML-enabled organizations.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps",
+      "quote": "you must have an active SAML session for each organization each time you authorize an OAuth app."
+    },
+    {
+      "id": "e13",
+      "claim": "Users can edit and reduce granted scopes during authorization.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/scopes-for-oauth-apps",
+      "quote": "However, users can edit their scopes, effectively granting your application less access than you originally requested."
+    },
+    {
+      "id": "e14",
+      "claim": "OAuth apps cannot request read-only access to private repository code.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/using-oauth-apps/authorizing-oauth-apps",
+      "quote": "Currently, you can't scope source code access to read-only."
+    },
+    {
+      "id": "e15",
+      "claim": "New OAuth apps registered starting Jan 5, 2027 will enforce expiring access tokens.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/creating-an-oauth-app",
+      "quote": "Starting January 5, 2027, newly registered GitHub Apps and OAuth apps on GitHub.com will only support expiring user access tokens."
+    },
+    {
+      "id": "e16",
+      "claim": "GitHub will reject authorization requests containing URL fragments in callback URIs starting Feb 1, 2027.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/about-the-user-authorization-callback-url",
+      "quote": "Starting February 1, 2027, GitHub.com will reject authorization requests that use a redirect URL containing a URL fragment"
+    },
+    {
+      "id": "e17",
+      "claim": "Marketplace reviews typically take 2 to 4 weeks.",
+      "status": "sourced",
+      "sourceType": "community",
+      "url": "https://github.com/orgs/community/discussions/210534",
+      "quote": "Marketplace reviews typically take around 2 to 4 weeks."
+    },
+    {
+      "id": "e18",
+      "claim": "OAuth apps require at least 200 users before listing paid plans on the Marketplace.",
+      "status": "sourced",
+      "sourceType": "official",
+      "url": "https://docs.github.com/en/apps/github-marketplace/creating-apps-for-github-marketplace/requirements-for-listing-an-app",
+      "quote": "OAuth apps should have a minimum of 200 users."
     }
   ],
   "meta": {
     "method": "agent",
-    "generatedAt": "2026-12-04T17:41:02.482Z",
-    "model": "gemini-3.5-flash-lite",
-    "durationMs": 25309
+    "generatedAt": "2026-12-06T07:09:01.140Z",
+    "model": "gemini-4-hydrogen, gemini-3.8-flash, gemini-3.7-flash",
+    "durationMs": 366130
   },
   "checks": [
     {
       "evidenceId": "e1",
-      "result": "partial",
+      "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:41:01.690Z"
+      "checkedAt": "2026-12-06T07:08:57.114Z"
     },
     {
       "evidenceId": "e2",
-      "result": "partial",
+      "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:41:01.691Z"
+      "checkedAt": "2026-12-06T07:08:57.116Z"
+    },
+    {
+      "evidenceId": "e3",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:57.116Z"
+    },
+    {
+      "evidenceId": "e4",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:57.117Z"
     },
     {
       "evidenceId": "e5",
       "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:41:01.691Z"
+      "checkedAt": "2026-12-06T07:08:57.117Z"
     },
     {
       "evidenceId": "e6",
       "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:41:01.692Z"
+      "checkedAt": "2026-12-06T07:08:57.117Z"
     },
     {
       "evidenceId": "e7",
       "result": "found",
       "httpStatus": 200,
-      "checkedAt": "2026-12-04T17:41:01.692Z"
+      "checkedAt": "2026-12-06T07:08:58.459Z"
+    },
+    {
+      "evidenceId": "e8",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:58.465Z"
+    },
+    {
+      "evidenceId": "e9",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:58.998Z"
+    },
+    {
+      "evidenceId": "e10",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:59.116Z"
+    },
+    {
+      "evidenceId": "e11",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:59.520Z"
+    },
+    {
+      "evidenceId": "e12",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:59.528Z"
+    },
+    {
+      "evidenceId": "e13",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:59.576Z"
+    },
+    {
+      "evidenceId": "e14",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:59.677Z"
+    },
+    {
+      "evidenceId": "e15",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:59.833Z"
+    },
+    {
+      "evidenceId": "e16",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:59.886Z"
+    },
+    {
+      "evidenceId": "e17",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:08:59.998Z"
+    },
+    {
+      "evidenceId": "e18",
+      "result": "found",
+      "httpStatus": 200,
+      "checkedAt": "2026-12-06T07:09:00.137Z"
     }
   ],
   "probe": {
@@ -268,6 +491,6 @@
     "finalUrl": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fsettings%2Fdevelopers",
     "requiresLogin": true,
     "note": "Reached the portal (HTTP 200) and hit a sign-in wall. An agent can't go further without your account — this is where you take over.",
-    "checkedAt": "2026-12-04T17:41:01.692Z"
+    "checkedAt": "2026-12-06T07:08:57.117Z"
   }
 }

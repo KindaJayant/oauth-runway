@@ -11,6 +11,7 @@ const CORRECTIONS = [
 ];
 
 const CHECKER_FINDINGS = [
+  ["The eval caught my own ground truth", "Scoring the agent against the curated guides, it rated Slack formal-review: an AI agent reading message history hits the 1 request/minute cap on unlisted apps, so real launch means Marketplace review. My curated Slack guide said light-review while its own headline said the same. Fixed and disclosed in eval/RESULTS.md."],
   ["Composio's own docs disagree on the callback URL", "Found by the live agent on its first run (Notion). Every toolkit page we checked (GitHub, Slack, Gmail, HubSpot, Linear, Zoom, Notion) tells you to register …/api/v1/auth-apps/add, while the custom auth config docs recommend …/api/v3/toolkits/auth/callback and note the v1 URL “remains supported”. A developer who mixes the two gets redirect_uri_mismatch. Every guide now says which to use and that both sides must match."],
   ["Misquote caught", "A research agent's GitHub quote paraphrased the docs (\"In the 'Authorization callback URL' field\"). The page actually says “type the callback URL of your app. You can enter up to 10 callback URLs”. Fixed."],
   ["Checker bug: inline scripts", "A stray “<” in Google's inline JavaScript made the tag-stripper swallow real text, so three true quotes looked missing. Fixed by dropping script/style blocks before stripping tags."],
